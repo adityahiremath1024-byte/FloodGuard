@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Operations: Resources, Reports &amp; Routing – FloodGuard EOC</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="eoc-dashboard.css">
+<link rel="stylesheet" href="eoc-operations.css">
+<link rel="stylesheet" href="eoc-theme.css">
+</head>
+<body>
+
+<header class="eoc-header">
+  <div class="eoc-brand">
+    <svg viewBox="0 0 40 46" fill="none" aria-hidden="true">
+      <path d="M20 2 4 8v14c0 11 7 19 16 22 9-3 16-11 16-22V8L20 2Z" fill="#145032"/>
+      <path d="M20 12 11 20h3v6h12v-6h3l-9-8Z" fill="#fff"/>
+      <path d="M9 32c3-2 5-2 8 0s5 2 8 0 5-2 8 0" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <div class="brand-text-col">
+      <span class="brand-title">FloodGuard</span>
+      <span class="brand-subtitle">Emergency Operation Center (EOC)</span>
+    </div>
+  </div>
+
+  <div class="header-right-meta">
+    <div class="telemetry-pill">
+      <span class="pulse-dot"></span>
+      <span id="telemetry-clock">LIVE • Syncing…</span>
+    </div>
+    <div class="commander-badge">
+      <div class="avatar-circle">RP</div>
+      <div class="commander-meta">
+        <strong>Head Patil (Sector 1)</strong>
+        <span>Rescue Operations Head</span>
+      </div>
+    </div>
+    <a href="eoc-login.html" class="logout-link">Exit</a>
+  </div>
+</header>
+
+<nav class="eoc-nav-bar" aria-label="EOC Command Center Navigation">
+  <a href="eoc-dashboard.html" class="eoc-nav-tab">Overview</a>
+  <a href="eoc-monitoring.html" class="eoc-nav-tab">Geo &amp; Flood Monitoring</a>
+  <a href="eoc-citizens.html" class="eoc-nav-tab">Citizen Registry</a>
+  <a href="eoc-operations.html" class="eoc-nav-tab active">Resources &amp; Verification</a>
+  <a href="eoc-management.html" class="eoc-nav-tab">Alerts, Sources &amp; Audit</a>
+</nav>
+
+<main class="eoc-container">
+
+  <section class="eoc-panel-card control-bar-card">
+    <div class="ops-header-flex">
+      <div>
+        <h1>Emergency Operations, Resources &amp; Road Routing</h1>
+        <p class="panel-desc">Manage verified shelters and hospitals, review citizen flood reports, and update road conditions feeding the Dijkstra evacuation router.</p>
+      </div>
+      <div class="ops-tabs-row" role="tablist">
+        <button type="button" class="ops-tab-btn active" data-tab="resources">Tab A · Resource Management</button>
+        <button type="button" class="ops-tab-btn" data-tab="reports">Tab B · Community Reports</button>
+        <button type="button" class="ops-tab-btn" data-tab="roads">Tab C · Road Conditions &amp; Routing</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB A: Resource Management -->
+  <section class="ops-panel active" id="tab-resources">
+    <div class="ops-dual-grid">
+      <div class="eoc-panel-card">
+        <h2 id="res-form-heading">Add / Edit Emergency Resource</h2>
+        <form id="resource-form" class="ops-form">
+          <input type="hidden" id="res-id">
+          <div class="form-group">
+            <label for="res-name" class="form-label">Resource Name *</label>
+            <input type="text" id="res-name" class="form-input" placeholder="e.g. Government Model High School Shelter" required>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="res-type" class="form-label">Type *</label>
+              <select id="res-type" class="form-select">
+                <option value="shelter">Emergency Shelter</option>
+                <option value="hospital">Hospital</option>
+                <option value="food_distribution">Food Distribution Centre</option>
+                <option value="drinking_water">Drinking-Water Centre</option>
+                <option value="relief_centre">Relief Supply Centre</option>
+                <option value="rescue_assistance">Rescue Assistance Centre</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="res-status" class="form-label">Operational Status *</label>
+              <select id="res-status" class="form-select">
+                <option value="operational">Operational</option>
+                <option value="full">Full</option>
+                <option value="temporarily_closed">Temporarily Closed</option>
+                <option value="unavailable">Unavailable</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="res-cap" class="form-label">Capacity *</label>
+              <input type="number" id="res-cap" class="form-input" value="250" min="1" required>
+            </div>
+            <div class="form-group">
+              <label for="res-occ" class="form-label">Current Occupancy *</label>
+              <input type="number" id="res-occ" class="form-input" value="0" min="0" required>
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="res-contact" class="form-label">Contact Number *</label>
+              <input type="tel" id="res-contact" class="form-input" placeholder="+91 831 240 7111" required>
+            </div>
+            <div class="form-group">
+              <label for="res-access" class="form-label">Accessibility (comma-separated)</label>
+              <input type="text" id="res-access" class="form-input" placeholder="Wheelchair ramp, Medical bay">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Select Location on Map (Click to set pin)</label>
+            <input type="text" id="res-coords" class="form-input" value="15.8560, 74.5080" readonly>
+            <div id="res-picker-map" class="mini-map"></div>
+          </div>
+          <button type="submit" class="btn-primary">Save &amp; Publish Resource</button>
+        </form>
+      </div>
+
+      <div class="eoc-panel-card">
+        <div class="panel-header-row">
+          <div>
+            <h2>Emergency Resources Directory</h2>
+            <p class="panel-desc">Verified resources sync immediately to Citizen Map B and Evacuation Routing.</p>
+          </div>
+        </div>
+        <div id="resources-list" class="ops-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB B: Community Reports & Verification -->
+  <section class="ops-panel" id="tab-reports">
+    <div class="eoc-panel-card">
+      <div class="panel-header-row">
+        <div>
+          <h2>Community Reports Verification Queue</h2>
+          <p class="panel-desc">Approving a road-flooding report publishes it as verified community info; confirm road closure separately in Tab C.</p>
+        </div>
+        <div class="sos-filter-tabs">
+          <button type="button" class="sos-tab-btn active" data-rfilter="pending">Pending</button>
+          <button type="button" class="sos-tab-btn" data-rfilter="verified">Verified</button>
+          <button type="button" class="sos-tab-btn" data-rfilter="rejected">Rejected</button>
+          <button type="button" class="sos-tab-btn" data-rfilter="needs_more_information">More Info</button>
+        </div>
+      </div>
+
+      <div class="sos-table-wrap">
+        <table class="eoc-table">
+          <thead>
+            <tr>
+              <th>Report ID</th>
+              <th>Citizen</th>
+              <th>Category</th>
+              <th>Description &amp; Photo</th>
+              <th>Coordinates</th>
+              <th>Submitted</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="reports-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB C: Road Conditions & Evacuation Routing -->
+  <section class="ops-panel" id="tab-roads">
+    <div class="ops-dual-grid">
+      <div class="eoc-panel-card">
+        <h2>Road Network &amp; Conditions Map</h2>
+        <p class="panel-desc">Confirmed flooded or closed roads are excluded from Dijkstra routing.</p>
+        <div id="roads-map" class="roads-map-canvas"></div>
+
+        <form id="dijkstra-test-form" class="ops-form" style="margin-top:0.5rem;">
+          <h3>Verify Dijkstra Evacuation Route</h3>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="rt-dest" class="form-label">Destination (Verified Operational)</label>
+              <select id="rt-dest" class="form-select"></select>
+            </div>
+            <div class="form-group">
+              <label for="rt-mode" class="form-label">Mode</label>
+              <select id="rt-mode" class="form-select">
+                <option value="safest">Safest Route</option>
+                <option value="shortest">Shortest Route</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary">Test Dijkstra Calculation</button>
+          <div id="rt-result" class="rt-result-box" style="display:none;"></div>
+        </form>
+      </div>
+
+      <div class="eoc-panel-card">
+        <h2>Road Conditions List</h2>
+        <div id="roads-list" class="ops-list"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="eoc-footer">
+  FloodGuard Emergency Operation Center · Resources, Verification &amp; Routing
+</footer>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="api-client.js"></script>
+<script src="eoc-operations.js"></script>
+</body>
+</html>

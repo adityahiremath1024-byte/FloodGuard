@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Geographical &amp; Flood Monitoring – FloodGuard EOC</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="eoc-dashboard.css">
+<link rel="stylesheet" href="eoc-monitoring.css">
+<link rel="stylesheet" href="eoc-theme.css">
+</head>
+<body>
+
+<header class="eoc-header">
+  <div class="eoc-brand">
+    <svg viewBox="0 0 40 46" fill="none" aria-hidden="true">
+      <path d="M20 2 4 8v14c0 11 7 19 16 22 9-3 16-11 16-22V8L20 2Z" fill="#145032"/>
+      <path d="M20 12 11 20h3v6h12v-6h3l-9-8Z" fill="#fff"/>
+      <path d="M9 32c3-2 5-2 8 0s5 2 8 0 5-2 8 0" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <div class="brand-text-col">
+      <span class="brand-title">FloodGuard</span>
+      <span class="brand-subtitle">Emergency Operation Center (EOC)</span>
+    </div>
+  </div>
+
+  <div class="header-right-meta">
+    <div class="telemetry-pill" id="socket-status-pill">
+      <span class="pulse-dot"></span>
+      <span id="telemetry-clock">LIVE • Syncing…</span>
+    </div>
+    <div class="commander-badge">
+      <div class="avatar-circle">RP</div>
+      <div class="commander-meta">
+        <strong>Head Patil (Sector 1)</strong>
+        <span>Rescue Operations Head</span>
+      </div>
+    </div>
+    <a href="eoc-login.html" class="logout-link">Exit</a>
+  </div>
+</header>
+
+<nav class="eoc-nav-bar" aria-label="EOC Command Center Navigation">
+  <a href="eoc-dashboard.html" class="eoc-nav-tab">Overview</a>
+  <a href="eoc-monitoring.html" class="eoc-nav-tab active">Geo &amp; Flood Monitoring</a>
+  <a href="eoc-citizens.html" class="eoc-nav-tab">Citizen Registry</a>
+  <a href="eoc-operations.html" class="eoc-nav-tab">Resources &amp; Verification</a>
+  <a href="eoc-management.html" class="eoc-nav-tab">Alerts, Sources &amp; Audit</a>
+</nav>
+
+<main class="eoc-container">
+
+  <!-- SECTION A: Area Selection & Monitoring Control -->
+  <section class="eoc-panel-card control-bar-card">
+    <div class="mon-control-grid">
+      <div class="ctrl-item">
+        <label for="mon-district" class="ctrl-label">District</label>
+        <select id="mon-district" class="form-select">
+          <option value="Belagavi" selected>Belagavi (Karnataka)</option>
+          <option value="Cachar">Cachar (Assam)</option>
+          <option value="Patna">Patna (Bihar)</option>
+          <option value="Ernakulam">Ernakulam (Kerala)</option>
+          <option value="Pune">Pune (Maharashtra)</option>
+        </select>
+      </div>
+
+      <div class="ctrl-item">
+        <label for="mon-area" class="ctrl-label">Predefined Area (AOI)</label>
+        <select id="mon-area" class="form-select">
+          <option value="">Sector 3: Shahapur &amp; Tilakwadi Basin</option>
+        </select>
+      </div>
+
+      <div class="ctrl-item">
+        <span class="ctrl-label">AOI Boundary</span>
+        <div class="btn-inline-group">
+          <button type="button" class="btn-secondary" id="btn-draw-aoi">Draw Custom AOI</button>
+          <button type="button" class="btn-secondary" id="btn-clear-aoi" style="display:none;">Clear</button>
+        </div>
+      </div>
+
+      <div class="ctrl-item">
+        <span class="ctrl-label">Monitoring Control</span>
+        <div class="btn-inline-group">
+          <button type="button" class="btn-primary" id="btn-start-mon">Start Monitoring</button>
+          <button type="button" class="btn-secondary" id="btn-stop-mon">Stop</button>
+          <button type="button" class="btn-secondary" id="btn-history-mon">History</button>
+        </div>
+      </div>
+
+      <div class="ctrl-item">
+        <span class="ctrl-label">Status</span>
+        <span class="ctrl-status-pill active" id="mon-status-pill">ACTIVE</span>
+      </div>
+    </div>
+
+    <div id="draw-banner" class="draw-banner" style="display:none;">
+      <span>Click on the map to place AOI boundary points. Double-click to finish and save to MongoDB.</span>
+      <button type="button" class="btn-secondary" id="btn-cancel-draw">Cancel</button>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE: 10-Layer Interactive Map (Left) + Intelligence Deck (Right) -->
+  <div class="mon-workspace-grid">
+
+    <!-- Left: Interactive 10-Layer Leaflet Map -->
+    <section class="eoc-panel-card map-panel">
+      <div class="panel-header-row">
+        <div>
+          <h2>Multi-Source Geographical Monitoring Map</h2>
+          <p class="panel-desc">Click any marker or polygon to inspect source, timestamps, and verification status.</p>
+        </div>
+      </div>
+
+      <div class="layer-chips-bar" aria-label="Map Layers">
+        <label class="layer-chip"><input type="checkbox" data-layer="satellite" checked> Satellite Flood Extent</label>
+        <label class="layer-chip"><input type="checkbox" data-layer="rainfall" checked> Rainfall</label>
+        <label class="layer-chip"><input type="checkbox" data-layer="weather" checked> Weather Warnings</label>
+        <label class="layer-chip"><input type="checkbox" data-layer="rivers" checked> Rivers (CWC)</label>
+        <label class="layer-chip"><input type="checkbox" data-layer="pendingReports" checked> Pending Reports</label>
+        <label class="layer-chip"><input type="checkbox" data-layer="verifiedReports" checked> Verified Reports</label>
+        <label class="layer-chip"><input type="checkbox" data-layer="registeredHomes" checked> Registered Homes</label>
+        <label class="layer-chip"><input type="checkbox" data-layer="sharedGps" checked> Shared GPS</label>
+        <label class="layer-chip"><input type="checkbox" data-layer="emergency" checked> Emergency Locations</label>
+        <label class="layer-chip"><input type="checkbox" data-layer="resources" checked> Resources</label>
+      </div>
+
+      <div id="mon-map" class="mon-map-canvas"></div>
+    </section>
+
+    <!-- Right: Clean Tabbed Intelligence Deck (Satellite, Weather & Rivers, Community) -->
+    <aside class="eoc-panel-card deck-panel">
+      <div class="deck-tabs" role="tablist">
+        <button type="button" class="deck-tab active" data-deck="satellite">Sentinel-1 / Planet</button>
+        <button type="button" class="deck-tab" data-deck="weather">IMD &amp; CWC</button>
+        <button type="button" class="deck-tab" data-deck="community">Community</button>
+      </div>
+
+      <!-- TAB B: Satellite Monitoring (Sentinel-1 + Planet API) -->
+      <div class="deck-pane active" id="deck-satellite">
+        <div class="deck-section-note">
+          Planet API discovers satellite scenes; Pre/Post SAR change analysis generates potential flood extent.
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="sat-start" class="form-label">From Date</label>
+            <input type="date" id="sat-start" class="form-input">
+          </div>
+          <div class="form-group">
+            <label for="sat-end" class="form-label">To Date</label>
+            <input type="date" id="sat-end" class="form-input">
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary full-w" id="btn-sat-search">Search Sentinel-1 / Planet Scenes</button>
+        <div id="sat-search-meta" class="meta-caption"></div>
+
+        <div id="sat-scenes-list" class="scenes-list"></div>
+
+        <div class="sar-compare-box" id="sar-compare-box" style="display:none;">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="pre-scene-select" class="form-label">Pre-Flood Scene</label>
+              <select id="pre-scene-select" class="form-select"></select>
+            </div>
+            <div class="form-group">
+              <label for="post-scene-select" class="form-label">Post-Flood Scene</label>
+              <select id="post-scene-select" class="form-select"></select>
+            </div>
+          </div>
+          <button type="button" class="btn-primary full-w" id="btn-sat-analyze">Analyse Flood Changes &amp; Generate Extent</button>
+        </div>
+
+        <div class="obs-result-card" id="sat-result-card">
+          <div class="obs-row"><span>Source:</span> <strong id="obs-source">Sentinel-1 / Google Earth Engine</strong></div>
+          <div class="obs-row"><span>Observation Date:</span> <strong id="obs-date">—</strong></div>
+          <div class="obs-row"><span>Processing Date:</span> <strong id="obs-proc">—</strong></div>
+          <div class="obs-row"><span>Estimated Flood Area:</span> <strong id="obs-area">14.6 sq km</strong></div>
+          <div class="obs-row"><span>Analysis Status:</span> <strong id="obs-analysis">completed</strong></div>
+          <div class="obs-row"><span>Ground Verification:</span> <span class="status-pill warn" id="obs-verify">potential_satellite</span></div>
+        </div>
+      </div>
+
+      <!-- TAB C & D: Weather (IMD) & River (CWC) -->
+      <div class="deck-pane" id="deck-weather">
+        <div class="intel-card">
+          <div class="intel-head">
+            <h3>IMD Weather &amp; Rainfall</h3>
+            <span class="status-pill ok" id="imd-freshness">Verified</span>
+          </div>
+          <div class="obs-row"><span>Source:</span> <strong id="imd-source">IMD</strong></div>
+          <div class="obs-row"><span>24h Rainfall:</span> <strong id="imd-rain">74.2 mm</strong></div>
+          <div class="obs-row"><span>Warning Level:</span> <strong id="imd-warn">Orange</strong></div>
+          <div class="obs-row"><span>Forecast:</span> <strong id="imd-forecast">95 mm expected (next 24h)</strong></div>
+          <div class="obs-row"><span>Observed At:</span> <strong id="imd-obs-time">—</strong></div>
+          <div class="obs-row"><span>Valid Until:</span> <strong id="imd-valid-time">—</strong></div>
+        </div>
+
+        <div class="intel-card">
+          <div class="intel-head">
+            <h3>CWC River Monitoring</h3>
+            <span class="status-pill ok" id="cwc-source">CWC</span>
+          </div>
+          <div class="form-group" style="margin-bottom:0.5rem;">
+            <select id="cwc-station-select" class="form-select"></select>
+          </div>
+          <div class="obs-row"><span>River &amp; Station:</span> <strong id="cwc-river">—</strong></div>
+          <div class="obs-row"><span>Water Level:</span> <strong id="cwc-level">—</strong></div>
+          <div class="obs-row"><span>Danger Level:</span> <strong id="cwc-danger">—</strong></div>
+          <div class="obs-row"><span>Discharge / Trend:</span> <strong id="cwc-trend">—</strong></div>
+          <div class="obs-row"><span>Observed At:</span> <strong id="cwc-obs-time">—</strong></div>
+        </div>
+      </div>
+
+      <!-- TAB E: Community Information -->
+      <div class="deck-pane" id="deck-community">
+        <div class="deck-section-note">
+          Pending reports appear for internal EOC situational awareness only and are never shown to citizens as confirmed until verified.
+        </div>
+        <div id="community-feed-list" class="community-list"></div>
+      </div>
+    </aside>
+
+  </div>
+
+</main>
+
+<!-- Monitoring History Modal -->
+<div class="eoc-modal-backdrop" id="history-modal" style="display:none;">
+  <div class="eoc-modal">
+    <div class="modal-header">
+      <h3>Monitoring History (MongoDB AOIs &amp; Observations)</h3>
+      <button type="button" class="modal-close-btn" id="close-history-btn">✕</button>
+    </div>
+    <div class="modal-body" id="history-modal-body" style="max-height:60vh;overflow-y:auto;"></div>
+    <div class="modal-footer">
+      <button type="button" class="btn-secondary" id="ok-history-btn">Close</button>
+    </div>
+  </div>
+</div>
+
+<footer class="eoc-footer">
+  FloodGuard Emergency Operation Center · Geographical &amp; Flood Monitoring
+</footer>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="api-client.js"></script>
+<script src="eoc-monitoring.js"></script>
+</body>
+</html>

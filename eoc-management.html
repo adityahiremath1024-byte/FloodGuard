@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alerts, Data Sources &amp; Audit History – FloodGuard EOC</title>
+<link rel="stylesheet" href="eoc-dashboard.css">
+<link rel="stylesheet" href="eoc-management.css">
+<link rel="stylesheet" href="eoc-theme.css">
+</head>
+<body>
+
+<header class="eoc-header">
+  <div class="eoc-brand">
+    <svg viewBox="0 0 40 46" fill="none" aria-hidden="true">
+      <path d="M20 2 4 8v14c0 11 7 19 16 22 9-3 16-11 16-22V8L20 2Z" fill="#145032"/>
+      <path d="M20 12 11 20h3v6h12v-6h3l-9-8Z" fill="#fff"/>
+      <path d="M9 32c3-2 5-2 8 0s5 2 8 0 5-2 8 0" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <div class="brand-text-col">
+      <span class="brand-title">FloodGuard</span>
+      <span class="brand-subtitle">Emergency Operation Center (EOC)</span>
+    </div>
+  </div>
+
+  <div class="header-right-meta">
+    <div class="telemetry-pill">
+      <span class="pulse-dot"></span>
+      <span id="telemetry-clock">LIVE • Syncing…</span>
+    </div>
+    <div class="commander-badge">
+      <div class="avatar-circle">RP</div>
+      <div class="commander-meta">
+        <strong>Head Patil (Sector 1)</strong>
+        <span>Rescue Operations Head</span>
+      </div>
+    </div>
+    <a href="eoc-login.html" class="logout-link">Exit</a>
+  </div>
+</header>
+
+<nav class="eoc-nav-bar" aria-label="EOC Command Center Navigation">
+  <a href="eoc-dashboard.html" class="eoc-nav-tab">Overview</a>
+  <a href="eoc-monitoring.html" class="eoc-nav-tab">Geo &amp; Flood Monitoring</a>
+  <a href="eoc-citizens.html" class="eoc-nav-tab">Citizen Registry</a>
+  <a href="eoc-operations.html" class="eoc-nav-tab">Resources &amp; Verification</a>
+  <a href="eoc-management.html" class="eoc-nav-tab active">Alerts, Sources &amp; Audit</a>
+</nav>
+
+<main class="eoc-container">
+
+  <section class="eoc-panel-card control-bar-card">
+    <div class="mgmt-header-flex">
+      <div>
+        <h1>Alerts, Data Sources &amp; Audit History</h1>
+        <p class="panel-desc">Publish geographically targeted warnings and guidance, verify external source freshness, and inspect immutable EOC audit trails.</p>
+      </div>
+      <div class="ops-tabs-row" role="tablist">
+        <button type="button" class="ops-tab-btn active" data-tab="alerts">Tab A · Alerts &amp; Preparedness</button>
+        <button type="button" class="ops-tab-btn" data-tab="sources">Tab B · Data Sources &amp; Verification</button>
+        <button type="button" class="ops-tab-btn" data-tab="audit">Tab C · Audit History</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB A: Alerts & Preparedness -->
+  <section class="mgmt-panel active" id="tab-alerts">
+    <div class="mgmt-dual-grid">
+      <div class="eoc-panel-card">
+        <h2>Compose &amp; Publish Alert / Guidance</h2>
+        <form id="alert-form" class="ops-form">
+          <div class="form-group">
+            <label for="al-title" class="form-label">Alert Title *</label>
+            <input type="text" id="al-title" class="form-input" placeholder="e.g. Heavy Rainfall Advisory" required>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="al-type" class="form-label">Alert / Guidance Type *</label>
+              <select id="al-type" class="form-select">
+                <option value="flood_warning">Flood / Geographical Warning</option>
+                <option value="road_closure">Road-Flooding Update</option>
+                <option value="safe_resource_update">Safe-Resource Update</option>
+                <option value="community_update">Rescue-Team / Situation Update</option>
+                <option value="preparedness_guidance">Preparedness Guidance (Before/During/After)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="al-severity" class="form-label">Severity *</label>
+              <select id="al-severity" class="form-select">
+                <option value="emergency">Emergency</option>
+                <option value="warning" selected>Warning</option>
+                <option value="advisory">Advisory</option>
+                <option value="information">Information</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="al-district" class="form-label">Target District *</label>
+              <select id="al-district" class="form-select">
+                <option value="Belagavi" selected>Belagavi</option>
+                <option value="Cachar">Cachar</option>
+                <option value="Patna">Patna</option>
+                <option value="Ernakulam">Ernakulam</option>
+                <option value="Pune">Pune</option>
+                <option value="All">All Districts</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="al-expiry" class="form-label">Expiry Time *</label>
+              <input type="datetime-local" id="al-expiry" class="form-input" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="al-msg" class="form-label">Official / Verified Message *</label>
+            <textarea id="al-msg" class="form-textarea" rows="4" placeholder="Enter clear preparedness or emergency instructions…" required></textarea>
+          </div>
+          <button type="submit" class="btn-primary">Publish Alert &amp; Notify Citizens</button>
+        </form>
+      </div>
+
+      <div class="eoc-panel-card">
+        <h2>Alert Publication History</h2>
+        <div id="alerts-list" class="ops-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB B: Data Sources & Verification (5 Reliability States) -->
+  <section class="mgmt-panel" id="tab-sources">
+    <div class="eoc-panel-card">
+      <div class="panel-header-row">
+        <div>
+          <h2>Information Source Reliability &amp; Timestamps</h2>
+          <p class="panel-desc">Distinguishes verified data, unverified potential data, outdated records, unavailable sources, and missing data (Section 7.1).</p>
+        </div>
+        <button type="button" class="btn-secondary" id="btn-refresh-sources">Refresh Status</button>
+      </div>
+      <div id="sources-grid" class="sources-grid"></div>
+    </div>
+  </section>
+
+  <!-- TAB C: Audit History (Immutable) -->
+  <section class="mgmt-panel" id="tab-audit">
+    <div class="eoc-panel-card">
+      <div class="panel-header-row">
+        <div>
+          <h2>Immutable EOC Audit History</h2>
+          <p class="panel-desc">Automatically records who created, verified, rejected, published, or accessed sensitive citizen records (Section 7.2).</p>
+        </div>
+        <input type="text" id="audit-search" class="search-input" placeholder="Filter by officer, action, or module…" style="max-width:320px;height:38px;padding:0 0.9rem;">
+      </div>
+
+      <div class="sos-table-wrap">
+        <table class="eoc-table">
+          <thead>
+            <tr>
+              <th>Log ID</th>
+              <th>Officer</th>
+              <th>Action</th>
+              <th>Module</th>
+              <th>Record ID</th>
+              <th>Previous / Updated Values</th>
+              <th>Timestamp</th>
+            </tr>
+          </thead>
+          <tbody id="audit-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="eoc-footer">
+  FloodGuard Emergency Operation Center · Alerts, Source Reliability &amp; Audit History
+</footer>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="api-client.js"></script>
+<script src="eoc-management.js"></script>
+</body>
+</html>

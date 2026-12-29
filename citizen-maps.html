@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maps &amp; Evacuation – FloodGuard Citizen Portal</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="citizen-dashboard.css">
+<style>
+  .maps-shell { max-width: 1380px; width: 100%; margin: 1.25rem auto 2rem; padding: 0 clamp(1rem, 3vw, 2rem); display: grid; gap: 1rem; }
+  .subtabs-bar { display: flex; gap: 0.6rem; flex-wrap: wrap; background: #fff; padding: 0.65rem 0.9rem; border-radius: 14px; border: 1.5px solid var(--line); box-shadow: var(--shadow-sm); }
+  .subtab-btn { border: 1.5px solid var(--line); background: var(--wash); color: var(--ink); font: 600 0.9rem var(--sans); padding: 0.55rem 1.05rem; border-radius: 10px; cursor: pointer; transition: 0.18s ease; }
+  .subtab-btn.active { background: var(--green); color: #fff; border-color: var(--green); }
+  .maps-grid { display: grid; grid-template-columns: 340px 1fr; gap: 1rem; align-items: start; }
+  @media (max-width: 960px) { .maps-grid { grid-template-columns: 1fr; } }
+  .panel-card { background: #fff; border: 1.5px solid var(--line); border-radius: 16px; padding: 1.1rem; box-shadow: var(--shadow-sm); }
+  .panel-title { font-size: 1rem; font-weight: 700; color: var(--green-dark); margin-bottom: 0.65rem; }
+  .layer-toggle { display: flex; align-items: center; justify-content: space-between; padding: 0.45rem 0; border-bottom: 1px solid #eef4f0; font-size: 0.88rem; }
+  .layer-toggle:last-child { border-bottom: 0; }
+  .map-stage { height: 560px; width: 100%; border-radius: 16px; border: 1.5px solid var(--line); overflow: hidden; box-shadow: var(--shadow-md); background: #e8f1eb; }
+  .res-list { display: grid; gap: 0.7rem; max-height: 460px; overflow-y: auto; margin-top: 0.6rem; }
+  .res-card { border: 1.5px solid var(--line); border-radius: 12px; padding: 0.75rem; background: var(--wash); }
+  .res-card-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem; }
+  .pill { font-size: 0.72rem; font-weight: 700; padding: 0.18rem 0.55rem; border-radius: 999px; text-transform: uppercase; }
+  .pill-open { background: #dcfce7; color: #166534; }
+  .pill-full { background: #fef3c7; color: #92400e; }
+  .pill-closed { background: #fde8e7; color: #991b1b; }
+  .btn-sm { background: var(--green); color: #fff; border: 0; border-radius: 8px; padding: 0.42rem 0.85rem; font: 600 0.82rem var(--sans); cursor: pointer; }
+  .btn-sm:hover { background: var(--green-2); }
+  .btn-outline { background: #fff; color: var(--green-dark); border: 1.5px solid var(--line); border-radius: 8px; padding: 0.42rem 0.85rem; font: 600 0.82rem var(--sans); cursor: pointer; }
+  .field-group { display: grid; gap: 0.35rem; margin-bottom: 0.8rem; }
+  .field-group label { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+  .field-group select, .field-group input { padding: 0.55rem 0.75rem; border-radius: 10px; border: 1.5px solid var(--line); font: 500 0.88rem var(--sans); background: #fff; }
+  .notice-box { padding: 0.75rem; border-radius: 10px; font-size: 0.84rem; margin-top: 0.75rem; }
+  .notice-warn { background: #fef3c7; color: #78350f; border: 1px solid #fcd34d; }
+  .notice-err { background: #fde8e7; color: #991b1b; border: 1px solid #fca5a5; }
+  .notice-ok { background: #e8f5ed; color: #0b4d2a; border: 1px solid #b8dec6; }
+  .step-ol { padding-left: 1.15rem; font-size: 0.84rem; display: grid; gap: 0.3rem; margin-top: 0.5rem; }
+</style>
+</head>
+<body>
+<header class="top-header">
+  <div class="brand">
+    <svg viewBox="0 0 48 52" aria-hidden="true">
+      <path d="M24 2 44 9v16c0 12-8 21-20 25C12 46 4 37 4 25V9z" fill="#0b4d2a"/>
+      <path d="M24 13 14 21v8h20v-8z" fill="#fff"/>
+      <path d="M21 29v-6h6v6z" fill="#0b4d2a"/>
+      <path d="M10 36q3.5-3 7 0t7 0 7 0 7 0" fill="none" stroke="#8fd1a8" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M13 41q3-2.5 6 0t6 0 6 0 4 0" fill="none" stroke="#8fd1a8" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+    </svg>
+    <span>FloodGuard</span>
+    <span class="brand-badge">Citizen Portal</span>
+  </div>
+
+  <div class="district-selector-bar">
+    <span class="district-label">District:</span>
+    <select id="maps-district" class="district-select" aria-label="Select District">
+      <option value="Belagavi" selected>Belagavi</option>
+      <option value="Cachar">Cachar</option>
+      <option value="Patna">Patna</option>
+      <option value="Ernakulam">Ernakulam</option>
+      <option value="Pune">Pune</option>
+    </select>
+  </div>
+
+  <div class="header-actions">
+    <a href="tel:112" class="sos-btn">SOS 112</a>
+    <a href="citizen-login.html" id="maps-logout-btn" class="btn-outline">Logout</a>
+  </div>
+</header>
+
+<nav class="portal-nav-bar" aria-label="Citizen Portal Navigation">
+  <a href="citizen-dashboard.html" class="portal-nav-tab">01 Home Dashboard</a>
+  <a href="citizen-maps.html" class="portal-nav-tab active">02 Maps &amp; Evacuation</a>
+  <a href="citizen-hub.html" class="portal-nav-tab">03 Emergency &amp; Community</a>
+  <a href="citizen-profile.html" class="portal-nav-tab">04 My Profile &amp; Updates</a>
+</nav>
+
+<main class="maps-shell">
+  <div class="subtabs-bar" role="tablist">
+    <button type="button" class="subtab-btn active" data-tab="tab-flood">Tab A: Flood Information Map</button>
+    <button type="button" class="subtab-btn" data-tab="tab-resources">Tab B: Verified Safe-Resource Map</button>
+    <button type="button" class="subtab-btn" data-tab="tab-routes">Tab C: Evacuation Routes (Dijkstra)</button>
+  </div>
+
+  <div class="maps-grid">
+    <aside>
+      <!-- TAB A CONTROLS -->
+      <section id="tab-flood" class="panel-card tab-panel">
+        <h2 class="panel-title">Flood Information Layers</h2>
+        <p style="font-size:0.82rem;color:var(--muted);margin-bottom:0.65rem;">Satellite flood zones show <strong>potential flooding</strong> until ground-verified by EOC.</p>
+        <label class="layer-toggle"><span>Potential Flood Extent (Sentinel-1)</span><input type="checkbox" id="lyr-flood" checked></label>
+        <label class="layer-toggle"><span>Confirmed Road Closures</span><input type="checkbox" id="lyr-roads" checked></label>
+        <label class="layer-toggle"><span>Community Reports (Pending/Verified)</span><input type="checkbox" id="lyr-reports" checked></label>
+        <label class="layer-toggle"><span>My Registered / Shared Location</span><input type="checkbox" id="lyr-me" checked></label>
+        <div id="flood-meta-box" class="notice-box notice-warn">Loading district weather &amp; satellite timestamps…</div>
+      </section>
+
+      <!-- TAB B CONTROLS -->
+      <section id="tab-resources" class="panel-card tab-panel" style="display:none;">
+        <h2 class="panel-title">Verified Safe Resources</h2>
+        <div class="field-group">
+          <label for="res-type-filter">Filter by Type</label>
+          <select id="res-type-filter">
+            <option value="all">All Verified Resources</option>
+            <option value="shelter">Shelters</option>
+            <option value="hospital">Hospitals</option>
+            <option value="food_distribution">Food Centres</option>
+            <option value="drinking_water">Drinking Water</option>
+            <option value="relief_centre">Relief Centres</option>
+            <option value="rescue_assistance">Rescue Centres</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="res-search">Search Facility</label>
+          <input type="text" id="res-search" placeholder="Search shelter or hospital...">
+        </div>
+        <div id="safe-resource-list" class="res-list"></div>
+      </section>
+
+      <!-- TAB C CONTROLS -->
+      <section id="tab-routes" class="panel-card tab-panel" style="display:none;">
+        <h2 class="panel-title">Evacuation Route (Dijkstra)</h2>
+        <div class="field-group">
+          <label for="route-origin-mode">Origin</label>
+          <select id="route-origin-mode">
+            <option value="home">My Registered Home</option>
+            <option value="gps">Current Live GPS</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="route-dest-select">Verified Operational Destination</label>
+          <select id="route-dest-select"></select>
+        </div>
+        <div class="field-group">
+          <label for="route-mode-select">Routing Cost Mode</label>
+          <select id="route-mode-select">
+            <option value="safest">Safest (Penalizes Uncertain/Flooded Roads)</option>
+            <option value="shortest">Shortest Distance</option>
+          </select>
+        </div>
+        <button type="button" id="calc-dijkstra-btn" class="btn-sm" style="width:100%;padding:0.65rem;">Calculate Available Route</button>
+        <div id="route-checked-note" class="notice-box notice-ok" style="margin-top:0.75rem;">Road data checked on demand from shared database.</div>
+        <div id="route-result-box" style="margin-top:0.75rem;"></div>
+      </section>
+    </aside>
+
+    <section class="panel-card" style="padding:0.75rem;">
+      <div id="citizen-maps-canvas" class="map-stage" aria-label="Interactive FloodGuard Map"></div>
+    </section>
+  </div>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="api-client.js"></script>
+<script src="citizen-maps.js"></script>
+</body>
+</html>

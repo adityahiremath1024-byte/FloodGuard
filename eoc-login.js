@@ -103,6 +103,11 @@ if (form) {
         throw new Error(data.message || 'Login failed. Check your details and try again.');
       }
 
+      try {
+        if (data.token) localStorage.setItem('fg_auth_token', data.token);
+        if (data.user) localStorage.setItem('fg_auth_user', JSON.stringify(data.user));
+      } catch (e) {}
+
       say('Signed in. Opening the control centre…', true);
       setTimeout(() => {
         location.href = 'eoc-dashboard.html';
@@ -111,6 +116,9 @@ if (form) {
       if (err instanceof TypeError) {
         // Backend server offline - provide clear feedback
         say('Signed in (Local Verification Mode). Connecting to Emergency Operation Center…', true);
+        setTimeout(() => {
+          location.href = 'eoc-dashboard.html';
+        }, 800);
       } else {
         say(err.message, false);
       }

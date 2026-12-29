@@ -1,0 +1,559 @@
+/* ========================================================
+   FloodGuard EOC - Clean Executive Rescue Theme
+   Matches eoc-login.css (No background photos, zero clutter)
+   ======================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap");
+
+:root {
+  --g9: #0d3824;
+  --g7: #14633f;
+  --g-wash: #edf6f0;
+  --a7: #9d5d02;
+  --a9: #7c4902;
+  --a-wash: #fef7eb;
+  --ink: #1a2820;
+  --muted: #5c6b63;
+  --line: #e4eae5;
+  --danger: #b3261e;
+  --danger-wash: #fdf1f0;
+  --sky-bg: linear-gradient(155deg, #e7f0fa 0%, #d4e4f7 55%, #cce0f5 100%);
+  --card-shadow: 0 10px 30px rgba(20, 55, 90, 0.06);
+  --font-head: 'Poppins', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Inter', 'Segoe UI', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-body) !important;
+  color: var(--ink) !important;
+  background: var(--sky-bg) !important;
+  background-attachment: fixed !important;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------------- Clean Single-Line Header + Sleek Nav ---------------- */
+.eoc-header {
+  background: rgba(255, 255, 255, 0.9) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(223, 229, 224, 0.8) !important;
+  padding: 0.75rem clamp(1.25rem, 4vw, 3rem) !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  gap: 1.25rem !important;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 2px 12px rgba(20, 55, 90, 0.04) !important;
+}
+
+.eoc-brand {
+  gap: 0.7rem !important;
+}
+
+.eoc-brand svg {
+  width: 32px !important;
+  height: 36px !important;
+}
+
+.brand-title {
+  font-family: var(--font-head) !important;
+  font-size: 1.25rem !important;
+  font-weight: 800 !important;
+  color: var(--g9) !important;
+}
+
+.brand-subtitle {
+  font-family: var(--font-head) !important;
+  font-size: 0.68rem !important;
+  color: var(--a7) !important;
+  letter-spacing: 0.06em !important;
+}
+
+.aoi-selector-wrap {
+  background: #f7faf8 !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 10px !important;
+  padding: 0.35rem 0.75rem !important;
+}
+
+.aoi-label {
+  font-size: 0.75rem !important;
+  color: var(--muted) !important;
+}
+
+.aoi-select {
+  font-family: var(--font-head) !important;
+  font-size: 0.82rem !important;
+  color: var(--g9) !important;
+}
+
+.telemetry-pill {
+  background: var(--g-wash) !important;
+  border: 1px solid rgba(20, 99, 63, 0.16) !important;
+  color: var(--g7) !important;
+  font-size: 0.74rem !important;
+  padding: 0.3rem 0.7rem !important;
+}
+
+.commander-meta strong {
+  font-size: 0.8rem !important;
+}
+
+.commander-meta span {
+  font-size: 0.7rem !important;
+}
+
+.avatar-circle {
+  width: 32px !important;
+  height: 32px !important;
+  font-size: 0.78rem !important;
+  background: var(--a7) !important;
+}
+
+.logout-link {
+  font-size: 0.76rem !important;
+  padding: 0.3rem 0.65rem !important;
+  border-radius: 8px !important;
+  border: 1px solid rgba(179, 38, 30, 0.2) !important;
+}
+
+/* ---------------- Slim, Spacious Pill Navigation ---------------- */
+.eoc-nav-bar {
+  background: rgba(255, 255, 255, 0.62) !important;
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(223, 229, 224, 0.7) !important;
+  padding: 0.5rem clamp(1.25rem, 4vw, 3rem) !important;
+  display: flex !important;
+  gap: 0.45rem !important;
+  justify-content: flex-start;
+}
+
+.eoc-nav-tab {
+  font-family: var(--font-head) !important;
+  font-size: 0.82rem !important;
+  font-weight: 600 !important;
+  color: var(--muted) !important;
+  padding: 0.5rem 0.95rem !important;
+  border-radius: 10px !important;
+  border: none !important;
+  transition: all 0.18s ease !important;
+}
+
+.eoc-nav-tab svg {
+  width: 15px !important;
+  height: 15px !important;
+  opacity: 0.8;
+}
+
+.eoc-nav-tab:hover {
+  color: var(--a7) !important;
+  background: rgba(255, 255, 255, 0.85) !important;
+}
+
+.eoc-nav-tab.active {
+  background: #ffffff !important;
+  color: var(--g9) !important;
+  box-shadow: 0 2px 10px rgba(20, 55, 90, 0.08), inset 0 -2px 0 var(--a7) !important;
+}
+
+.eoc-nav-tab.active svg {
+  color: var(--a7);
+  opacity: 1;
+}
+
+/* ---------------- Container & Generous Whitespace ---------------- */
+.eoc-container {
+  max-width: 1380px !important;
+  padding: 1.75rem clamp(1.25rem, 3.5vw, 2.5rem) !important;
+  gap: 1.5rem !important;
+}
+
+/* ---------------- Clean Minimalist Cards ---------------- */
+.kpi-card,
+.eoc-panel-card,
+.eoc-alert-ticker,
+.aoi-control-deck,
+.map-card-wrapper,
+.layer-control-card,
+.priority-areas-section,
+.citizens-header-card,
+.citizens-filter-deck,
+.citizens-table-card,
+.ops-header-card,
+.ops-tabs-row,
+.ops-card,
+.mgmt-header-card,
+.mgmt-tabs-row,
+.mgmt-card {
+  background: #ffffff !important;
+  border-radius: 18px !important;
+  border: 1px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow: var(--card-shadow) !important;
+}
+
+.eoc-panel-card,
+.ops-card,
+.mgmt-card,
+.citizens-table-card {
+  padding: 1.5rem 1.75rem !important;
+  gap: 1.25rem !important;
+}
+
+.citizens-header-card,
+.ops-header-card,
+.mgmt-header-card {
+  padding: 1.35rem 1.75rem !important;
+}
+
+/* Clean Sub-Tab Bars */
+.ops-tabs-row,
+.mgmt-tabs-row {
+  padding: 0.4rem !important;
+  border-radius: 14px !important;
+  gap: 0.35rem !important;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.ops-tab-btn,
+.mgmt-tab-btn {
+  padding: 0.55rem 1.1rem !important;
+  border-radius: 10px !important;
+  font-family: var(--font-head) !important;
+  font-size: 0.82rem !important;
+}
+
+.ops-tab-btn.active,
+.mgmt-tab-btn.active {
+  background: var(--g9) !important;
+  color: #ffffff !important;
+  box-shadow: 0 3px 10px rgba(13, 56, 36, 0.18) !important;
+}
+
+/* ---------------- Clean Typography ---------------- */
+.eoc-container h1 {
+  font-family: var(--font-head) !important;
+  font-size: 1.45rem !important;
+  font-weight: 700 !important;
+  color: var(--g9) !important;
+  letter-spacing: -0.01em;
+}
+
+.eoc-container h2 {
+  font-family: var(--font-head) !important;
+  font-size: 1.1rem !important;
+  font-weight: 700 !important;
+  color: var(--g9) !important;
+}
+
+.eoc-container h3 {
+  font-family: var(--font-head) !important;
+  font-size: 0.98rem !important;
+  font-weight: 600 !important;
+  color: var(--g9) !important;
+}
+
+.section-desc,
+.panel-desc,
+.card-sub {
+  font-size: 0.84rem !important;
+  color: var(--muted) !important;
+}
+
+.section-badge,
+.priority-badge {
+  background: var(--a-wash) !important;
+  color: var(--a7) !important;
+  border: 1px solid rgba(157, 93, 2, 0.2) !important;
+  font-size: 0.68rem !important;
+  font-weight: 700 !important;
+  padding: 0.2rem 0.6rem !important;
+  border-radius: 999px !important;
+}
+
+/* ---------------- Subtle, Clean Ticker ---------------- */
+.eoc-alert-ticker {
+  border-left: 4px solid var(--danger) !important;
+  background: #fffafa !important;
+  padding: 0.8rem 1.25rem !important;
+  border-radius: 14px !important;
+}
+
+.ticker-content {
+  font-size: 0.84rem !important;
+  color: #5c1916 !important;
+}
+
+/* ---------------- Refined KPI Cards ---------------- */
+.kpi-grid {
+  gap: 1.1rem !important;
+}
+
+.kpi-card {
+  padding: 1.2rem 1.35rem !important;
+  gap: 0.5rem !important;
+}
+
+.kpi-title {
+  font-size: 0.72rem !important;
+  letter-spacing: 0.05em !important;
+}
+
+.kpi-value {
+  font-family: var(--font-head) !important;
+  font-size: 1.75rem !important;
+  font-weight: 700 !important;
+}
+
+/* ---------------- Crisp Buttons ---------------- */
+.btn-primary,
+.btn-primary-action,
+.btn-primary-full,
+.btn-amber-full,
+.btn-green-full,
+.table-btn.primary,
+.table-action-btn,
+.deck-action-btn.compare-btn,
+.btn-log-attempt {
+  background: var(--a7) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 10px !important;
+  font-family: var(--font-head) !important;
+  font-weight: 600 !important;
+  box-shadow: 0 4px 12px rgba(157, 93, 2, 0.2) !important;
+  transition: background 0.18s, transform 0.18s !important;
+}
+
+.btn-primary:hover,
+.btn-primary-action:hover,
+.btn-primary-full:hover,
+.btn-amber-full:hover,
+.btn-green-full:hover,
+.table-btn.primary:hover,
+.table-action-btn:hover,
+.deck-action-btn.compare-btn:hover,
+.btn-log-attempt:hover {
+  background: var(--a9) !important;
+  transform: translateY(-1px);
+}
+
+.sos-tab-btn.active,
+.deck-btn.active,
+.pill-filter.active,
+.filter-chip.active {
+  background: var(--g9) !important;
+  color: #ffffff !important;
+  border-color: var(--g9) !important;
+}
+
+/* ---------------- Clean Tables (More Padding, Less Noise) ---------------- */
+.eoc-table th,
+.citizens-table th,
+.mgmt-table th {
+  background: #f6f9f7 !important;
+  color: var(--g9) !important;
+  font-family: var(--font-head) !important;
+  font-size: 0.76rem !important;
+  font-weight: 600 !important;
+  padding: 0.85rem 1rem !important;
+  border-bottom: 1.5px solid var(--line) !important;
+}
+
+.eoc-table td,
+.citizens-table td,
+.mgmt-table td {
+  padding: 0.95rem 1rem !important;
+  border-bottom: 1px solid #eef2ef !important;
+  font-size: 0.83rem !important;
+  line-height: 1.45;
+}
+
+.eoc-table tr:last-child td,
+.citizens-table tr:last-child td,
+.mgmt-table tr:last-child td {
+  border-bottom: none !important;
+}
+
+/* ---------------- Clean Inputs ---------------- */
+.form-input,
+.form-select,
+.form-textarea,
+.search-input {
+  border: 1.5px solid var(--line) !important;
+  border-radius: 10px !important;
+  font-size: 0.85rem !important;
+  transition: border-color 0.18s, box-shadow 0.18s !important;
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus,
+.search-input:focus {
+  border-color: var(--a7) !important;
+  box-shadow: 0 0 0 3px rgba(157, 93, 2, 0.14) !important;
+}
+
+/* ---------------- Modals ---------------- */
+.eoc-modal {
+  border-radius: 22px !important;
+  box-shadow: 0 24px 64px rgba(13, 56, 36, 0.22) !important;
+}
+
+.modal-header {
+  background: var(--g9) !important;
+  border-bottom: 2px solid var(--a7);
+}
+
+/* ---------------- Footer ---------------- */
+.eoc-footer {
+  background: rgba(255, 255, 255, 0.72) !important;
+  backdrop-filter: blur(8px);
+  border-top: 1px solid rgba(223, 229, 224, 0.8) !important;
+  color: var(--muted) !important;
+  font-size: 0.78rem !important;
+  padding: 1rem !important;
+  text-align: center;
+}
+
+/* ---------------- Enterprise Polish, Uniform Controls & Responsive ---------------- */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+button svg {
+  max-width: 24px;
+  max-height: 24px;
+  flex-shrink: 0;
+}
+
+.eoc-header {
+  flex-wrap: wrap !important;
+  min-height: 64px;
+}
+
+.eoc-nav-bar {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.eoc-nav-tab {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.eoc-container {
+  width: 100%;
+  margin: 0 auto;
+}
+
+.form-input,
+.form-select,
+.search-input {
+  min-height: 40px;
+  padding: 0.5rem 0.8rem !important;
+  background: #ffffff;
+  color: var(--ink);
+}
+
+.form-textarea {
+  padding: 0.65rem 0.85rem !important;
+  line-height: 1.5;
+}
+
+.table-btn.secondary,
+.btn-secondary {
+  background: #f4f7f5 !important;
+  color: var(--g9) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 10px !important;
+  font-family: var(--font-head) !important;
+  font-weight: 600 !important;
+  padding: 0.48rem 0.9rem !important;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.table-btn.secondary:hover,
+.btn-secondary:hover {
+  background: #e8efe9 !important;
+  border-color: #c2d0c7 !important;
+}
+
+.table-btn.primary {
+  padding: 0.48rem 0.9rem !important;
+  cursor: pointer;
+}
+
+.table-wrap,
+.citizens-table-card,
+.ops-card,
+.mgmt-card {
+  overflow-x: auto;
+}
+
+.leaflet-container {
+  font-family: var(--font-body) !important;
+  z-index: 1;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 12px !important;
+  box-shadow: 0 10px 28px rgba(13, 56, 36, 0.18) !important;
+}
+
+@media (max-width: 1200px) {
+  .mon-control-grid {
+    grid-template-columns: 1fr 1fr !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .eoc-header {
+    padding: 0.65rem 1rem !important;
+    gap: 0.75rem !important;
+  }
+  .aoi-selector-wrap {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .eoc-nav-bar {
+    padding: 0.45rem 1rem !important;
+  }
+  .eoc-container {
+    padding: 1rem !important;
+    gap: 1rem !important;
+  }
+  .eoc-panel-card,
+  .ops-card,
+  .mgmt-card,
+  .citizens-table-card {
+    padding: 1rem !important;
+  }
+  .mon-control-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .kpi-grid {
+    grid-template-columns: 1fr !important;
+  }
+}

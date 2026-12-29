@@ -1,0 +1,160 @@
+/* Citizen Map A & Common Map View Styles */
+@import url("citizen-dashboard.css");
+
+.map-page-layout {
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 1.2rem clamp(1rem, 3vw, 2rem);
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.map-control-banner {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 1rem 1.4rem;
+  margin-bottom: 1.2rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.map-info-title h1 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--green-dark);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.section-ref-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--green);
+  background: var(--green-light);
+  border: 1px solid rgba(18, 128, 63, 0.3);
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+}
+
+.map-meta-sub {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.layer-toggles-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.toggle-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: var(--wash);
+  border: 1.5px solid var(--line);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.2s;
+}
+
+.toggle-chip input[type="checkbox"] {
+  accent-color: var(--green);
+  cursor: pointer;
+}
+
+.toggle-chip.active {
+  background: var(--green-light);
+  border-color: var(--green);
+  color: var(--green-dark);
+}
+
+.full-map-card {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  position: relative;
+}
+
+#map-a-canvas {
+  height: 640px;
+  width: 100%;
+}
+
+.side-panel-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.filter-tab-row {
+  display: flex;
+  background: var(--wash);
+  padding: 0.2rem;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  margin-bottom: 0.8rem;
+}
+
+.filter-tab-btn {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 0.35rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+}
+
+.filter-tab-btn.active {
+  background: #ffffff;
+  color: var(--green-dark);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+
+.scroll-list {
+  max-height: 280px;
+  overflow-y: auto;
+  display: grid;
+  gap: 0.65rem;
+  padding-right: 4px;
+}
+
+.clickable-row {
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.clickable-row:hover {
+  transform: translateX(3px);
+}
+
+@media (max-width: 1080px) {
+  .map-page-layout {
+    grid-template-columns: 1fr;
+  }
+  #map-a-canvas {
+    height: 480px;
+  }
+}

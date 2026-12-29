@@ -1,0 +1,104 @@
+/* ========================================================
+   FloodGuard - Page 4: Operations, Resources & Routing CSS
+   ======================================================== */
+
+.ops-header-flex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.ops-panel {
+  display: none;
+}
+
+.ops-panel.active {
+  display: block;
+}
+
+.ops-dual-grid {
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.ops-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.mini-map {
+  height: 200px;
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  margin-top: 0.35rem;
+}
+
+.roads-map-canvas {
+  height: 320px;
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+
+.ops-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+.ops-item-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  background: #fbfdfc;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+}
+
+.ops-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ops-actions-bar {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  border-top: 1px dashed var(--line);
+  padding-top: 0.5rem;
+}
+
+.rt-result-box {
+  background: #f6f9f7;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--g7);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 1024px) {
+  .ops-dual-grid,
+  .form-row-2 {
+    grid-template-columns: 1fr;
+  }
+}

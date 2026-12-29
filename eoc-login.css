@@ -27,7 +27,7 @@ body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(160deg, #e2ecf8 0%, #d2e3f7 45%, #cce1f6 100%);
+  background: linear-gradient(135deg, #e4edf8 0%, #d2e3f7 42%, #d2e3f7 65%, #cde0f4 100%);
   position: relative;
   overflow-x: hidden;
 }
@@ -129,8 +129,8 @@ main {
 .heli-wrap {
   position: relative;
   width: 100%;
-  max-width: 360px;
-  margin: 0 0 16px -8px;
+  max-width: 330px;
+  margin: 0 0 20px -6px;
 }
 
 .heli-shot {
@@ -139,7 +139,7 @@ main {
   display: block;
   pointer-events: none;
   user-select: none;
-  filter: drop-shadow(0 10px 22px rgba(18, 50, 80, 0.08));
+  filter: none;
 }
 
 /* Eyebrow with extending line */
@@ -179,7 +179,7 @@ h1 span {
 .tag {
   font-style: italic;
   font-size: 1.15rem;
-  margin: 12px 0 24px;
+  margin: 14px 0 0;
   color: #194532;
 }
 

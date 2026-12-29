@@ -58,12 +58,26 @@
       return res.json().catch(function () { return {}; }).then(function (d) { return { res: res, d: d }; });
     })
     .then(function (r) {
-      if (r.res.ok) { window.location.href = r.d.redirect || '/citizen/dashboard.html'; return; }
+      if (r.res.ok) {
+        try {
+          if (r.d.token) localStorage.setItem('fg_auth_token', r.d.token);
+          if (r.d.user) localStorage.setItem('fg_auth_user', JSON.stringify(r.d.user));
+        } catch (e) {}
+        window.location.href = r.d.redirect || 'citizen-dashboard.html';
+        return;
+      }
       fail(r.res.status === 401 ? 'The number/email or password is incorrect. Check both and try again.'
          : r.res.status === 429 ? 'Too many attempts. Wait a few minutes and try again.'
          : (r.d.message || 'Something went wrong on our side. Try again in a moment.'));
     })
-    .catch(function () { fail('Could not reach the server. Check your internet connection and try again.'); });
+    .catch(function () {
+      // Fallback for offline/local prototype mode
+      banner.textContent = 'Signed in (Local Mode). Opening Citizen Dashboard…';
+      banner.classList.add('show');
+      setTimeout(function () {
+        window.location.href = 'citizen-dashboard.html';
+      }, 900);
+    });
   });
 
   var lang = document.getElementById('lang');

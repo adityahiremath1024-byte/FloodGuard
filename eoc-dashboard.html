@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EOC Command Overview – FloodGuard Control Centre</title>
+<!-- Leaflet Map CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<!-- Custom EOC Dashboard CSS + Unified Rescue Theme -->
+<link rel="stylesheet" href="eoc-dashboard.css">
+<link rel="stylesheet" href="eoc-theme.css">
+</head>
+<body>
+
+<!-- Top Command Header -->
+<header class="eoc-header">
+  <div class="eoc-brand">
+    <svg viewBox="0 0 40 46" fill="none" aria-hidden="true">
+      <path d="M20 2 4 8v14c0 11 7 19 16 22 9-3 16-11 16-22V8L20 2Z" fill="#145032"/>
+      <path d="M20 12 11 20h3v6h12v-6h3l-9-8Z" fill="#fff"/>
+      <path d="M9 32c3-2 5-2 8 0s5 2 8 0 5-2 8 0" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <div class="brand-text-col">
+      <span class="brand-title">FloodGuard</span>
+      <span class="brand-subtitle">Emergency Operation Center (EOC)</span>
+    </div>
+  </div>
+
+  <div class="header-right-meta">
+    <div class="telemetry-pill" id="socket-status-pill" title="Real-time Socket.IO connection">
+      <span class="pulse-dot"></span>
+      <span id="telemetry-clock">LIVE • Syncing…</span>
+    </div>
+
+    <div class="commander-badge">
+      <div class="avatar-circle" id="eoc-avatar">RP</div>
+      <div class="commander-meta">
+        <strong id="eoc-user-name">Head Patil (Sector 1)</strong>
+        <span id="eoc-user-role">Rescue Operations Head</span>
+      </div>
+    </div>
+
+    <a href="eoc-login.html" class="logout-link" id="eoc-logout-btn" title="Exit EOC Session">Exit</a>
+  </div>
+</header>
+
+<!-- Main EOC Section Navigation (5 Dedicated Pages) -->
+<nav class="eoc-nav-bar" aria-label="EOC Command Center Navigation">
+  <a href="eoc-dashboard.html" class="eoc-nav-tab active">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+    </svg>
+    Overview
+  </a>
+  <a href="eoc-monitoring.html" class="eoc-nav-tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
+      <line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/>
+    </svg>
+    Geo &amp; Flood Monitoring
+  </a>
+  <a href="eoc-citizens.html" class="eoc-nav-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+      <circle cx="9" cy="7" r="4"/>
+      <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+    </svg>
+    Citizen Registry
+  </a>
+  <a href="eoc-operations.html" class="eoc-nav-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+      <polyline points="9 22 9 12 15 12 15 22"/>
+    </svg>
+    Resources &amp; Verification
+  </a>
+  <a href="eoc-management.html" class="eoc-nav-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </svg>
+    Alerts, Roads &amp; Audit
+  </a>
+</nav>
+
+<!-- Main Workspace (5 Clean Sections A-E) -->
+<main class="eoc-container">
+
+  <!-- SECTION A: Monitoring Control Bar -->
+  <section class="eoc-panel-card control-bar-card" aria-label="Monitoring Control Bar">
+    <div class="control-bar-grid">
+      <div class="ctrl-item">
+        <label for="aoi-selector" class="ctrl-label">District</label>
+        <select id="aoi-selector" class="form-select">
+          <option value="Belagavi" selected>Belagavi (Karnataka)</option>
+          <option value="Cachar">Cachar (Assam)</option>
+          <option value="Patna">Patna (Bihar)</option>
+          <option value="Ernakulam">Ernakulam (Kerala)</option>
+          <option value="Pune">Pune (Maharashtra)</option>
+        </select>
+      </div>
+
+      <div class="ctrl-item">
+        <label for="monitoring-area-select" class="ctrl-label">Monitoring Area (AOI)</label>
+        <select id="monitoring-area-select" class="form-select">
+          <option value="">Sector 3: Shahapur &amp; Tilakwadi Basin</option>
+        </select>
+      </div>
+
+      <div class="ctrl-item">
+        <span class="ctrl-label">Monitoring Status</span>
+        <span class="ctrl-status-pill active" id="ctrl-monitoring-status">Active</span>
+      </div>
+
+      <div class="ctrl-item">
+        <span class="ctrl-label">Last Flood Observation</span>
+        <strong class="ctrl-time-val" id="ctrl-last-flood-time">Today, 11:30 IST</strong>
+      </div>
+
+      <div class="ctrl-item">
+        <span class="ctrl-label">Last Dashboard Update</span>
+        <strong class="ctrl-time-val" id="ctrl-last-updated-time">Just now</strong>
+      </div>
+
+      <div class="ctrl-actions">
+        <button type="button" class="btn-primary" id="btn-refresh-dashboard">Refresh</button>
+        <button type="button" class="btn-secondary" id="btn-broadcast-alert">Broadcast Alert</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION B: Live Operational Statistics (6 PDF KPIs) -->
+  <section class="kpi-grid" aria-label="Live Operational Statistics">
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-title">Registered Citizens</span>
+        <div class="kpi-icon blue-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+          </svg>
+        </div>
+      </div>
+      <div class="kpi-value" id="kpi-registered">0</div>
+      <div class="kpi-sub"><span>In selected area</span></div>
+    </div>
+
+    <div class="kpi-card danger-card">
+      <div class="kpi-top">
+        <span class="kpi-title">Potentially Exposed Locations</span>
+        <div class="kpi-icon red-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+        </div>
+      </div>
+      <div class="kpi-value red-text" id="kpi-overlapping">0</div>
+      <div class="kpi-sub"><span class="danger-badge">FLOOD OVERLAP</span><span>Overlap with potential flood extent</span></div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-title">Current Shared Locations</span>
+        <div class="kpi-icon green-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+          </svg>
+        </div>
+      </div>
+      <div class="kpi-value" id="kpi-shared-gps">0</div>
+      <div class="kpi-sub"><span>Citizens sharing fresh GPS</span></div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-title">Active Assistance Requests</span>
+        <div class="kpi-icon amber-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+        </div>
+      </div>
+      <div class="kpi-value amber-text" id="kpi-sos-count">0</div>
+      <div class="kpi-sub"><span>Awaiting resolution</span></div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-title">Citizens Contacted</span>
+        <div class="kpi-icon green-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+          </svg>
+        </div>
+      </div>
+      <div class="kpi-value" id="kpi-contacted">0</div>
+      <div class="kpi-sub"><span>Contact attempts recorded</span></div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-title">Situation Unconfirmed</span>
+        <div class="kpi-icon purple-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+        </div>
+      </div>
+      <div class="kpi-value" id="kpi-unconfirmed">0</div>
+      <div class="kpi-sub"><span>Awaiting reliable confirmation</span></div>
+    </div>
+  </section>
+
+  <!-- SECTION C: Geographical Monitoring Map -->
+  <section class="eoc-panel-card" aria-label="Geographical Monitoring Map">
+    <div class="panel-header-row">
+      <div>
+        <h2>Geographical Monitoring Map (Authorised EOC View)</h2>
+        <p class="panel-desc">District/AOI boundary, Sentinel-1 potential flood extent, citizen locations (home, live GPS, emergency), resources, and reports.</p>
+      </div>
+      <div class="map-layer-toggles">
+        <label><input type="checkbox" id="lyr-flood" checked> Flood Extent</label>
+        <label><input type="checkbox" id="lyr-home" checked> Registered Homes</label>
+        <label><input type="checkbox" id="lyr-gps" checked> Shared GPS</label>
+        <label><input type="checkbox" id="lyr-sos" checked> Assistance</label>
+        <label><input type="checkbox" id="lyr-res" checked> Resources</label>
+        <label><input type="checkbox" id="lyr-rep" checked> Reports</label>
+      </div>
+    </div>
+    <div id="eoc-mini-map" class="eoc-mini-map"></div>
+  </section>
+
+  <!-- SECTION D & E Split: Operational Overview + Latest Activity & Source Reliability -->
+  <div class="dashboard-split-grid">
+
+    <!-- SECTION D: Operational Overview -->
+    <section class="eoc-panel-card" aria-label="Operational Overview">
+      <div class="panel-header-row">
+        <div>
+          <h2>Operational Overview</h2>
+          <p class="panel-desc">Resources status, pending community reports, and active emergency requests.</p>
+        </div>
+        <div class="sos-filter-tabs">
+          <button type="button" class="sos-tab-btn active" data-status="all">All</button>
+          <button type="button" class="sos-tab-btn" data-status="new">New</button>
+          <button type="button" class="sos-tab-btn" data-status="dispatched">Dispatched</button>
+          <button type="button" class="sos-tab-btn" data-status="resolved">Resolved</button>
+        </div>
+      </div>
+
+      <!-- Resource & Queue Summary Strip -->
+      <div class="ops-mini-strip">
+        <div class="ops-mini-box ok">
+          <strong id="ov-res-open">0</strong>
+          <span>Operational Resources</span>
+        </div>
+        <div class="ops-mini-box warn">
+          <strong id="ov-res-closed">0</strong>
+          <span>Full / Closed Resources</span>
+        </div>
+        <div class="ops-mini-box pending">
+          <strong id="ov-reports-pending">0</strong>
+          <span>Pending Reports</span>
+        </div>
+        <div class="ops-mini-box urgent">
+          <strong id="ov-req-active">0</strong>
+          <span>Active Requests</span>
+        </div>
+      </div>
+
+      <!-- Active Emergency Requests Table -->
+      <div class="sos-table-wrap">
+        <table class="eoc-table" id="sos-table">
+          <thead>
+            <tr>
+              <th>Citizen &amp; Contact</th>
+              <th>Location</th>
+              <th>Priority</th>
+              <th>People</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="sos-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION E: Latest Activity and Information Status -->
+    <section class="eoc-panel-card" aria-label="Latest Activity and Information Status">
+      <div class="panel-header-row">
+        <div>
+          <h2>Latest Activity &amp; Information Status</h2>
+          <p class="panel-desc">Real-time citizen updates, EOC actions, and external data source reliability.</p>
+        </div>
+      </div>
+
+      <!-- External Data Reliability Statuses (5 states per PDF Section 7.1) -->
+      <div class="source-status-grid" id="source-status-grid">
+        <div class="source-box" id="src-satellite">
+          <span class="src-name">Satellite (Sentinel-1)</span>
+          <span class="src-badge unverified">Unverified Potential</span>
+        </div>
+        <div class="source-box" id="src-weather">
+          <span class="src-name">Weather (IMD)</span>
+          <span class="src-badge verified">Verified</span>
+        </div>
+        <div class="source-box" id="src-river">
+          <span class="src-name">River Gauge (CWC)</span>
+          <span class="src-badge verified">Verified</span>
+        </div>
+      </div>
+
+      <!-- Live Activity Stream -->
+      <div class="activity-feed-list" id="activity-feed-list"></div>
+    </section>
+
+  </div>
+
+</main>
+
+<!-- Dispatch Action Modal -->
+<div class="eoc-modal-backdrop" id="dispatch-modal" style="display: none;">
+  <div class="eoc-modal">
+    <div class="modal-header">
+      <h3 id="dispatch-modal-title">Dispatch Rescue Asset</h3>
+      <button type="button" class="modal-close-btn" id="close-modal-btn">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="dispatch-modal-desc">Assign field asset to request</p>
+      <div class="form-group" style="margin-top:1rem;">
+        <label for="assign-asset-select" class="form-label">Select Response Asset:</label>
+        <select id="assign-asset-select" class="form-select">
+          <option value="NDRF Inflatable Boat 2 (Sector 3)">NDRF Inflatable Boat 2 (Sector 3 - ETA 12 mins)</option>
+          <option value="NDRF Inflatable Boat 4 (Shahapur)">NDRF Inflatable Boat 4 (Shahapur - ETA 8 mins)</option>
+          <option value="SDRF Heavy Rescue Truck 1">SDRF Heavy Rescue Truck 1 (Tilakwadi - ETA 15 mins)</option>
+          <option value="District Medical Ambulance 3">District Medical Ambulance 3 (Civil Hospital - ETA 18 mins)</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn-secondary" id="cancel-dispatch-btn">Cancel</button>
+      <button type="button" class="btn-primary" id="confirm-dispatch-btn">Confirm Dispatch</button>
+    </div>
+  </div>
+</div>
+
+<!-- Broadcast Alert Modal -->
+<div class="eoc-modal-backdrop" id="broadcast-modal" style="display: none;">
+  <div class="eoc-modal">
+    <div class="modal-header">
+      <h3>Broadcast Priority Alert</h3>
+      <button type="button" class="modal-close-btn" id="close-broadcast-btn">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label" for="bc-title">Alert Title:</label>
+        <input type="text" id="bc-title" class="form-input" value="Flood Warning: Move to High Ground">
+      </div>
+      <div class="form-group" style="margin-top:0.8rem;">
+        <label class="form-label" for="bc-severity">Severity:</label>
+        <select id="bc-severity" class="form-select">
+          <option value="emergency">Emergency (Red Alert)</option>
+          <option value="warning" selected>Warning (Orange Alert)</option>
+          <option value="advisory">Advisory (Yellow)</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-top:0.8rem;">
+        <label class="form-label" for="bc-msg">Alert Message:</label>
+        <textarea id="bc-msg" class="form-textarea" rows="3">Ghataprabha water levels rising. Relocate to verified Govt Model High School Shelter or call 112 for boat rescue.</textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn-secondary" id="cancel-broadcast-btn">Cancel</button>
+      <button type="button" class="btn-primary" id="confirm-broadcast-btn">Publish Alert</button>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="eoc-footer">
+  FloodGuard Emergency Operation Center · Real-Time Incident Command &nbsp;|&nbsp; <strong>EOC Helpline: 1077</strong>
+</footer>
+
+<!-- Socket.IO Client (served automatically by Express + Socket.IO server) -->
+<script src="/socket.io/socket.io.js"></script>
+<!-- Leaflet Map JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<!-- Shared API Client + Dashboard Controller -->
+<script src="api-client.js"></script>
+<script src="eoc-dashboard.js"></script>
+</body>
+</html>

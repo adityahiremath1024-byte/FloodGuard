@@ -1,0 +1,149 @@
+/* Citizen Map B: Safe-Resource Map Styles */
+@import url("citizen-dashboard.css");
+
+.map-page-layout {
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 1.2rem clamp(1rem, 3vw, 2rem);
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.map-control-banner {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 1rem 1.4rem;
+  margin-bottom: 1.2rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.map-info-title h1 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--green-dark);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.section-ref-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--green);
+  background: var(--green-light);
+  border: 1px solid rgba(18, 128, 63, 0.3);
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+}
+
+.map-meta-sub {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.category-filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.cat-chip-btn {
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--wash);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.cat-chip-btn:hover {
+  border-color: var(--green);
+  color: var(--green-dark);
+}
+
+.cat-chip-btn.active {
+  background: var(--green-dark);
+  color: #fff;
+  border-color: var(--green-dark);
+}
+
+.full-map-card {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  position: relative;
+}
+
+#map-b-canvas {
+  height: 640px;
+  width: 100%;
+}
+
+/* Resource List & Verification Timestamps */
+.resources-scroll-panel {
+  max-height: 540px;
+  overflow-y: auto;
+  display: grid;
+  gap: 0.85rem;
+  padding-right: 4px;
+}
+
+.verified-stamp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--green-dark);
+  background: var(--green-light);
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+}
+
+.capacity-meter-bar {
+  width: 100%;
+  height: 6px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 6px 0;
+}
+
+.capacity-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--green);
+}
+
+.capacity-fill.high {
+  background: #f59e0b;
+}
+
+.capacity-fill.full {
+  background: var(--alert);
+}
+
+@media (max-width: 1080px) {
+  .map-page-layout {
+    grid-template-columns: 1fr;
+  }
+  #map-b-canvas {
+    height: 480px;
+  }
+}

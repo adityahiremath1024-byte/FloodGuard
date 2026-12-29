@@ -36,7 +36,7 @@
       zoomControl: true
     });
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '© OpenStreetMap contributors'
     }).addTo(map);
@@ -255,6 +255,10 @@
       })
       .then(function (result) {
         if (result.ok) {
+          try {
+            if (result.data.token) localStorage.setItem('fg_auth_token', result.data.token);
+            if (result.data.user) localStorage.setItem('fg_auth_user', JSON.stringify(result.data.user));
+          } catch (e) {}
           showBanner('Registration successful! Redirecting to login…', true);
           setTimeout(function () {
             window.location.href = 'citizen-login.html';

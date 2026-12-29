@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Evacuation Route Assistant – FloodGuard</title>
+<!-- Leaflet Map CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<!-- Custom Evacuation CSS -->
+<link rel="stylesheet" href="citizen-evacuation.css">
+</head>
+<body>
+
+<!-- Top Navigation Bar -->
+<header class="top-header">
+  <div class="brand">
+    <svg viewBox="0 0 48 52" aria-hidden="true">
+      <path d="M24 2 44 9v16c0 12-8 21-20 25C12 46 4 37 4 25V9z" fill="#0b4d2a"/>
+      <path d="M24 13 14 21v8h20v-8z" fill="#fff"/>
+      <path d="M21 29v-6h6v6z" fill="#0b4d2a"/>
+      <path d="M10 36q3.5-3 7 0t7 0 7 0 7 0" fill="none" stroke="#8fd1a8" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M13 41q3-2.5 6 0t6 0 6 0 4 0" fill="none" stroke="#8fd1a8" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+    </svg>
+    <span>FloodGuard</span>
+    <span class="brand-badge">Citizen Portal</span>
+  </div>
+
+  <!-- Priority District Selector -->
+  <div class="district-selector-bar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+      <circle cx="12" cy="10" r="3"/>
+    </svg>
+    <span class="district-label">District:</span>
+    <select id="district-select" class="district-select" aria-label="Select Monitored District">
+      <option value="belagavi" selected>Belagavi (Home District)</option>
+      <option value="cachar">Cachar (Assam)</option>
+      <option value="patna">Patna (Bihar)</option>
+      <option value="ernakulam">Ernakulam (Kerala)</option>
+      <option value="pune">Pune (Maharashtra)</option>
+    </select>
+  </div>
+
+  <div class="header-actions">
+    <!-- Quick Emergency SOS Button -->
+    <a href="tel:112" class="sos-btn" title="Call Emergency Services Immediately">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+      </svg>
+      SOS 112
+    </a>
+    <a href="index.html" class="portal-link">Back to Portals</a>
+    <button class="logout-btn" id="logout-btn">Logout</button>
+  </div>
+</header>
+
+<!-- Portal Section Tabs -->
+<nav class="portal-nav-bar" aria-label="Citizen Portal Navigation">
+  <a href="citizen-dashboard.html" class="portal-nav-tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+    </svg>
+    Dashboard Overview
+  </a>
+  <a href="citizen-map-a.html" class="portal-nav-tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
+      <line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/>
+    </svg>
+    Map A: Flood Information Map
+  </a>
+  <a href="citizen-map-b.html" class="portal-nav-tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+      <polyline points="9 22 9 12 15 12 15 22"/>
+    </svg>
+    Map B: Safe-Resource Map
+  </a>
+  <a href="citizen-evacuation.html" class="portal-nav-tab active">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+    </svg>
+    Evacuation Route
+  </a>
+  <a href="citizen-hub.html" class="portal-nav-tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </svg>
+    Citizen Services & Safety Hub
+  </a>
+</nav>
+
+<!-- Main Container -->
+<main class="evac-container">
+
+  <!-- Header Banner & Freshness Timestamp -->
+  <section class="evac-header-card">
+    <div class="evac-title-group">
+      <div class="evac-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+        </svg>
+        Dijkstra Smart Evacuation Routing
+      </div>
+      <h1>Hazard-Aware Evacuation Route Planner</h1>
+      <p class="evac-subtitle">Calculates the safest and shortest accessible paths to verified emergency shelters by factoring real-time road closures, elevation, and flood inundation zones.</p>
+    </div>
+
+    <!-- Mandatory Freshness Stamp (PDF Section 3 & 12.3) -->
+    <div class="freshness-box" id="freshness-box">
+      <div class="freshness-indicator">
+        <span class="live-pulse"></span>
+        <span class="freshness-text" id="freshness-text">Road data last checked at 2:08 PM, Today</span>
+      </div>
+      <span class="freshness-sub">Telemetry synchronized with Belagavi Traffic Police & EOC Field Units</span>
+    </div>
+  </section>
+
+  <!-- Route Configuration Bar -->
+  <section class="routing-control-panel">
+    <div class="control-row">
+      <!-- Origin Selector -->
+      <div class="control-group">
+        <label for="route-origin" class="control-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#12803f" stroke-width="2.2">
+            <circle cx="12" cy="12" r="10"/>
+            <circle cx="12" cy="12" r="3" fill="#12803f"/>
+          </svg>
+          Starting Point (Origin)
+        </label>
+        <div class="input-with-action">
+          <select id="route-origin" class="route-select">
+            <option value="home" selected>My Registered Residence (Belagavi: 15.8497° N, 74.4977° E)</option>
+            <option value="gps">Live Device GPS Coordinates</option>
+            <option value="tilakwadi">Tilakwadi Railway Gate (15.8420° N, 74.4920° E)</option>
+            <option value="shahapur">Shahapur Old Town (15.8360° N, 74.5050° E)</option>
+          </select>
+          <button id="use-gps-btn" class="gps-btn" type="button" title="Acquire live GPS location">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+            </svg>
+            Live GPS
+          </button>
+        </div>
+      </div>
+
+      <!-- Destination Selector -->
+      <div class="control-group">
+        <label for="route-dest" class="control-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#0b4d2a" stroke-width="2.2">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+          Destination (Safe Haven)
+        </label>
+        <select id="route-dest" class="route-select">
+          <option value="res_b1" selected>Government Model High School Shelter (Open • 1.2 km)</option>
+          <option value="res_b2">District Civil Hospital Trauma Ward (Open • 2.8 km)</option>
+          <option value="res_b3">Tilakwadi Community Water & Relief Hub (Open • 1.9 km)</option>
+          <option value="res_b4">Camp Area Sports Complex Shelter (Full • 3.4 km)</option>
+        </select>
+      </div>
+
+      <!-- Algorithm Mode: Safest vs Shortest -->
+      <div class="control-group">
+        <label class="control-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2">
+            <circle cx="12" cy="12" r="9"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          Dijkstra Optimization Mode
+        </label>
+        <div class="mode-toggle-group">
+          <button type="button" class="mode-btn active" id="btn-mode-safe" data-mode="safest">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            Safest Route (Recommended)
+          </button>
+          <button type="button" class="mode-btn" id="btn-mode-short" data-mode="shortest">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="5" y1="12" x2="19" y2="12"/>
+              <polyline points="12 5 19 12 12 19"/>
+            </svg>
+            Shortest Route
+          </button>
+          <button type="button" class="mode-btn" id="btn-mode-compare" data-mode="compare">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/>
+              <polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/>
+              <path d="M4 4l5 5"/>
+            </svg>
+            Compare Both
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons & Simulation Test -->
+    <div class="control-actions-row">
+      <div class="action-left">
+        <button id="calc-route-btn" class="primary-calc-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+          </svg>
+          Calculate Optimal Route
+        </button>
+        <span class="dijkstra-pill">Dijkstra Min-Cost Graph Solved</span>
+      </div>
+
+      <div class="simulation-toggle-wrap">
+        <label class="sim-switch">
+          <input type="checkbox" id="sim-flood-block">
+          <span class="sim-slider"></span>
+        </label>
+        <span class="sim-label">
+          <strong>Simulate Severe Flood (Block All Access Roads)</strong>
+          <small>Tests the mandatory "No usable route found" life-safety protocol</small>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dual Layout: Map + Navigation Sidebar -->
+  <div class="evac-workspace-grid">
+
+    <!-- Left: Interactive Leaflet Route Map -->
+    <div class="evac-map-card">
+      <div class="map-toolbar-overlay">
+        <div class="map-legend-items">
+          <span class="legend-badge safe-legend"><span class="legend-line green"></span> Safest Route (High Ground)</span>
+          <span class="legend-badge short-legend"><span class="legend-line blue"></span> Shortest Route</span>
+          <span class="legend-badge closed-legend"><span class="legend-dot red"></span> Blocked / Closed Road</span>
+          <span class="legend-badge flood-legend"><span class="legend-box flood"></span> Satellite Flood Extent</span>
+        </div>
+        <button id="recenter-btn" class="map-tool-btn" title="Recenter on Route">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/>
+          </svg>
+          Recenter
+        </button>
+      </div>
+
+      <!-- Leaflet Canvas -->
+      <div id="evac-map-canvas"></div>
+    </div>
+
+    <!-- Right: Route Intelligence, Turn-by-Turn & Safety Advisories -->
+    <aside class="evac-sidebar-card">
+
+      <!-- Mandatory "No Usable Route Found" Alert (PDF Section 12.3) -->
+      <div class="no-route-alert" id="no-route-alert" style="display: none;">
+        <div class="alert-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#b3261e" stroke-width="2.5">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="15" y1="9" x2="9" y2="15"/>
+            <line x1="9" y1="9" x2="15" y2="15"/>
+          </svg>
+        </div>
+        <div class="alert-content">
+          <h3>No usable route found</h3>
+          <p class="alert-quote">
+            "All surveyed access roads are confirmed submerged or impassable. Please remain in place on high ground and contact emergency services (112 / 1077) for boat rescue."
+          </p>
+          <div class="sos-call-buttons">
+            <a href="tel:112" class="call-sos-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+              </svg>
+              Call 112 (National Emergency)
+            </a>
+            <a href="tel:1077" class="call-control-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+              </svg>
+              Call 1077 (District EOC)
+            </a>
+          </div>
+          <div class="stay-put-checklist">
+            <h4>Immediate Safety Rules:</h4>
+            <ul>
+              <li>Move to the highest floor or elevated rooftop.</li>
+              <li>Turn off main power breaker and cooking gas valves.</li>
+              <li>Keep drinking water, flashlights, and mobile phones dry.</li>
+              <li>Signal rescuers with a bright cloth or whistle.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Normal Route Summary Card -->
+      <div class="route-summary-panel" id="route-summary-panel">
+        <div class="summary-top">
+          <div class="destination-card-header">
+            <span class="dest-badge" id="dest-type-badge">Shelter</span>
+            <h2 id="dest-name-title">Government Model High School Shelter</h2>
+            <p class="dest-address" id="dest-address-text">Club Road, Near Central Ground, Belagavi</p>
+          </div>
+        </div>
+
+        <!-- Key Route Metrics -->
+        <div class="route-metrics-grid">
+          <div class="metric-card">
+            <span class="metric-label">Estimated Transit Time</span>
+            <span class="metric-val" id="metric-time">8 mins</span>
+            <span class="metric-sub" id="metric-mode">Average evacuation drive</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Distance</span>
+            <span class="metric-val" id="metric-distance">1.4 km</span>
+            <span class="metric-sub">Via high-ground detour</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Hazard Margin</span>
+            <span class="metric-val green-text" id="metric-safety">100% Safe</span>
+            <span class="metric-sub" id="metric-safety-sub">Zero flooded road segments</span>
+          </div>
+        </div>
+
+        <!-- Algorithm Insights Card -->
+        <div class="algo-explanation-box">
+          <div class="algo-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#12803f" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            <strong>Dijkstra Route Intelligence</strong>
+          </div>
+          <p id="algo-note">
+            The algorithm actively pruned <strong>2 confirmed submerged road segments</strong> (NH-48 Service Road & Old Khanapur Bridge) by assigning them infinite edge weight (&infin;), selecting an elevated ridge route with an average terrain height of 762m above sea level.
+          </p>
+        </div>
+
+        <!-- Step-by-Step Evacuation Guidance -->
+        <div class="turn-guidance-container">
+          <h3 class="guidance-heading">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+            Turn-by-Turn Evacuation Steps
+          </h3>
+          <ol class="step-list" id="step-list">
+            <!-- Populated dynamically by JS -->
+          </ol>
+        </div>
+
+        <!-- Destination Operational Readiness -->
+        <div class="shelter-readiness-card">
+          <div class="readiness-header">
+            <h4>Destination Status & Resources</h4>
+            <span class="readiness-badge open" id="dest-status-badge">Open</span>
+          </div>
+          <div class="readiness-body">
+            <div class="readiness-row">
+              <span>Capacity:</span>
+              <strong id="dest-capacity-text">110 / 250 occupied (140 spots available)</strong>
+            </div>
+            <div class="readiness-meter">
+              <div class="meter-bar" id="dest-meter-bar" style="width: 44%;"></div>
+            </div>
+            <div class="readiness-row">
+              <span>Last Verified:</span>
+              <span id="dest-verified-time">Today at 12:30 IST by Rescue Team Head</span>
+            </div>
+            <div class="readiness-row">
+              <span>Emergency Helpdesk:</span>
+              <a href="tel:+918312407111" class="dest-phone-link" id="dest-phone-link">+91 831 240 7111</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </aside>
+
+  </div>
+
+</main>
+
+<!-- Footer -->
+<footer class="footer">
+  FloodGuard · Real-Time Flood Intelligence & Community Safety Platform &nbsp;|&nbsp; <strong>Emergency Helpline: 112</strong>
+</footer>
+
+<!-- Leaflet Map JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<!-- Evacuation Script -->
+<script src="/socket.io/socket.io.js"></script>
+<script src="api-client.js"></script>
+<script src="citizen-evacuation.js"></script>
+</body>
+</html>

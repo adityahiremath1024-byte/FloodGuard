@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Map B: Safe-Resource Map – FloodGuard</title>
+<!-- Leaflet Map CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<!-- Dashboard & Map B CSS -->
+<link rel="stylesheet" href="citizen-dashboard.css">
+<link rel="stylesheet" href="citizen-map-b.css">
+</head>
+<body>
+
+<!-- Top Navigation Bar -->
+<header class="top-header">
+  <div class="brand">
+    <a href="index.html" style="display:flex; align-items:center; gap:0.6rem;">
+      <svg viewBox="0 0 48 52" aria-hidden="true">
+        <path d="M24 2 44 9v16c0 12-8 21-20 25C12 46 4 37 4 25V9z" fill="#0b4d2a"/>
+        <path d="M24 13 14 21v8h20v-8z" fill="#fff"/>
+        <path d="M21 29v-6h6v6z" fill="#0b4d2a"/>
+        <path d="M10 36q3.5-3 7 0t7 0 7 0 7 0" fill="none" stroke="#8fd1a8" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M13 41q3-2.5 6 0t6 0 6 0 4 0" fill="none" stroke="#8fd1a8" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+      </svg>
+      <span>FloodGuard</span>
+    </a>
+    <span class="brand-badge">Citizen Portal</span>
+  </div>
+
+  <div class="district-selector-bar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+      <circle cx="12" cy="10" r="3"/>
+    </svg>
+    <span class="district-label">District:</span>
+    <select id="map-b-district-select" class="district-select" aria-label="Select Monitored District">
+      <option value="belagavi" selected>Belagavi (Home District)</option>
+      <option value="cachar">Cachar (Assam)</option>
+      <option value="patna">Patna (Bihar)</option>
+      <option value="ernakulam">Ernakulam (Kerala)</option>
+      <option value="pune">Pune (Maharashtra)</option>
+    </select>
+  </div>
+
+  <div class="header-actions">
+    <a href="tel:112" class="sos-btn" title="Call Emergency Services Immediately">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+      </svg>
+      SOS 112
+    </a>
+
+    <div class="user-pill" title="Citizen Account">
+      <div class="user-avatar">A</div>
+      <span>Aditya</span>
+      <a href="citizen-login.html" title="Sign Out" style="color:var(--muted); font-size:0.75rem; margin-left:4px;">Logout</a>
+    </div>
+  </div>
+</header>
+
+<!-- Portal Navigation Tabs -->
+<nav class="portal-nav-bar">
+  <a href="citizen-dashboard.html" class="portal-nav-tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+    </svg>
+    Dashboard Overview
+  </a>
+  <a href="citizen-map-a.html" class="portal-nav-tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
+      <line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/>
+    </svg>
+    Map A: Flood Information Map
+  </a>
+  <a href="citizen-map-b.html" class="portal-nav-tab active">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+      <polyline points="9 22 9 12 15 12 15 22"/>
+    </svg>
+    Map B: Safe-Resource Map
+  </a>
+  <a href="citizen-evacuation.html" class="portal-nav-tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+    </svg>
+    Evacuation Route
+  </a>
+  <a href="citizen-hub.html" class="portal-nav-tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </svg>
+    Citizen Services & Safety Hub
+  </a>
+</nav>
+
+<div class="map-page-layout">
+  <!-- Left Side: Control Bar and Leaflet Map -->
+  <div style="display:flex; flex-direction:column;">
+    
+    <div class="map-control-banner">
+      <div class="map-info-title">
+        <h1>
+          Map B: Safe-Resource Map
+          <span class="section-ref-badge">Section 2.5.2</span>
+        </h1>
+        <p class="map-meta-sub">
+          Approved shelters, hospitals, relief supply centers, and drinking water hubs with verified status (Open, Full, or Closed).
+        </p>
+      </div>
+
+      <!-- Resource Category Filters -->
+      <div class="category-filter-chips">
+        <button class="cat-chip-btn active" data-cat="all">All Resources</button>
+        <button class="cat-chip-btn" data-cat="Shelter">Emergency Shelters</button>
+        <button class="cat-chip-btn" data-cat="Hospital">Hospitals & Medical</button>
+        <button class="cat-chip-btn" data-cat="Relief">Relief & Food Centers</button>
+        <button class="cat-chip-btn" data-cat="Water">Drinking Water Points</button>
+      </div>
+    </div>
+
+    <!-- Map Canvas Card -->
+    <div class="full-map-card">
+      <div id="map-b-canvas"></div>
+
+      <!-- Map Legend -->
+      <div class="map-legend">
+        <div class="legend-item">
+          <div class="legend-swatch" style="background:#2563eb;"></div>
+          <span>Your Residence</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-swatch" style="background:#16a34a;"></div>
+          <span>Shelter: Open (Capacity Available)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-swatch" style="background:#f59e0b;"></div>
+          <span>Shelter: Full (Max Capacity)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-swatch" style="background:#dc2626;"></div>
+          <span>Shelter: Closed</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-swatch" style="background:#8b5cf6;"></div>
+          <span>Hospital / Medical Ward</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-swatch" style="background:#0284c7;"></div>
+          <span>Water / Relief Hub</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Right Side Panel: Summary and Verified Resources List -->
+  <aside class="side-panel-flow">
+
+    <!-- Card: District Safe Resources Summary -->
+    <div class="section-card">
+      <div class="card-heading-row">
+        <h3>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+            <line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+          </svg>
+          Resource Overview
+        </h3>
+        <span class="badge-counter" id="total-verified-badge">5 Verified</span>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; margin-bottom:1rem; font-size:0.8rem;">
+        <div style="padding:0.6rem 0.8rem; background:var(--wash); border-radius:10px; border:1px solid var(--line);">
+          <span style="color:var(--muted); font-size:0.75rem;">Open Shelters</span>
+          <b style="display:block; font-size:1.2rem; color:var(--green-dark);" id="stat-open-count">3</b>
+        </div>
+        <div style="padding:0.6rem 0.8rem; background:var(--wash); border-radius:10px; border:1px solid var(--line);">
+          <span style="color:var(--muted); font-size:0.75rem;">Spots Available</span>
+          <b style="display:block; font-size:1.2rem; color:var(--green-dark);" id="stat-spots-count">390</b>
+        </div>
+      </div>
+
+      <!-- Status Quick Toggle -->
+      <div style="display:flex; gap:0.4rem; margin-bottom:0.9rem;">
+        <button class="filter-tab-btn active status-tab-btn" data-status="all">All</button>
+        <button class="filter-tab-btn status-tab-btn" data-status="Open">Open</button>
+        <button class="filter-tab-btn status-tab-btn" data-status="Full">Full</button>
+        <button class="filter-tab-btn status-tab-btn" data-status="Closed">Closed</button>
+      </div>
+
+      <!-- Search Input -->
+      <div style="position:relative; margin-bottom:0.9rem;">
+        <input type="text" id="resource-search" placeholder="Search shelter, hospital, or landmark..." style="width:100%; padding:0.5rem 0.8rem; border:1.5px solid var(--line); border-radius:10px; font-family:inherit; font-size:0.82rem; outline:none;">
+      </div>
+
+      <!-- Resource List with Last Verified Time & Status (PDF Section 2.5.2) -->
+      <div class="resources-scroll-panel" id="map-b-resources-list">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+
+  </aside>
+</div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<!-- Map B Controller -->
+<script src="/socket.io/socket.io.js"></script>
+<script src="api-client.js"></script>
+<script src="citizen-map-b.js"></script>
+</body>
+</html>

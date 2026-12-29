@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Profile &amp; Updates – FloodGuard Citizen Portal</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="citizen-dashboard.css">
+<style>
+  .prof-shell { max-width: 1180px; width: 100%; margin: 1.25rem auto 2.5rem; padding: 0 clamp(1rem, 3vw, 2rem); display: grid; gap: 1rem; }
+  .subtabs-bar { display: flex; gap: 0.6rem; flex-wrap: wrap; background: #fff; padding: 0.65rem 0.9rem; border-radius: 14px; border: 1.5px solid var(--line); box-shadow: var(--shadow-sm); }
+  .subtab-btn { border: 1.5px solid var(--line); background: var(--wash); color: var(--ink); font: 600 0.88rem var(--sans); padding: 0.55rem 1.05rem; border-radius: 10px; cursor: pointer; }
+  .subtab-btn.active { background: var(--green); color: #fff; border-color: var(--green); }
+  .card-box { background: #fff; border: 1.5px solid var(--line); border-radius: 16px; padding: 1.35rem; box-shadow: var(--shadow-sm); }
+  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; }
+  @media (max-width: 720px) { .form-grid { grid-template-columns: 1fr; } }
+  .fg-field { display: grid; gap: 0.3rem; }
+  .fg-field label { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+  .fg-field input, .fg-field select { padding: 0.6rem 0.8rem; border-radius: 10px; border: 1.5px solid var(--line); font: 500 0.9rem var(--sans); background: #fff; }
+  .btn-primary { background: var(--green); color: #fff; border: 0; border-radius: 10px; padding: 0.65rem 1.3rem; font: 600 0.9rem var(--sans); cursor: pointer; }
+  .btn-primary:hover { background: var(--green-2); }
+  .btn-danger { background: #b3261e; color: #fff; border: 0; border-radius: 10px; padding: 0.6rem 1.15rem; font: 600 0.88rem var(--sans); cursor: pointer; }
+  .loc-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 1rem; align-items: start; }
+  @media (max-width: 820px) { .loc-grid { grid-template-columns: 1fr; } }
+  #home-picker-map { height: 340px; border-radius: 14px; border: 1.5px solid var(--line); }
+  .notif-item { border: 1.5px solid var(--line); border-radius: 12px; padding: 0.85rem 1rem; background: var(--wash); display: flex; justify-content: space-between; align-items: flex-start; gap: 0.8rem; }
+  .notif-item.unread { border-left: 5px solid var(--green); background: #fff; }
+  .badge-official { background: #fef3c7; color: #92400e; font-size: 0.72rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 999px; }
+  .badge-eoc { background: #e8f5ed; color: #0b4d2a; font-size: 0.72rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 999px; }
+  .prep-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  @media (max-width: 880px) { .prep-grid { grid-template-columns: 1fr; } }
+  .prep-col { background: var(--wash); border: 1.5px solid var(--line); border-radius: 14px; padding: 1rem; }
+  .prep-col h3 { font-size: 1rem; color: var(--green-dark); margin-bottom: 0.6rem; }
+  .prep-col ul { padding-left: 1.15rem; display: grid; gap: 0.45rem; font-size: 0.86rem; }
+  .status-msg { margin-top: 0.75rem; font-size: 0.85rem; font-weight: 600; color: var(--green-dark); }
+</style>
+</head>
+<body>
+<header class="top-header">
+  <div class="brand">
+    <svg viewBox="0 0 48 52" aria-hidden="true">
+      <path d="M24 2 44 9v16c0 12-8 21-20 25C12 46 4 37 4 25V9z" fill="#0b4d2a"/>
+      <path d="M24 13 14 21v8h20v-8z" fill="#fff"/>
+      <path d="M21 29v-6h6v6z" fill="#0b4d2a"/>
+      <path d="M10 36q3.5-3 7 0t7 0 7 0 7 0" fill="none" stroke="#8fd1a8" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M13 41q3-2.5 6 0t6 0 6 0 4 0" fill="none" stroke="#8fd1a8" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+    </svg>
+    <span>FloodGuard</span>
+    <span class="brand-badge">Citizen Portal</span>
+  </div>
+  <div class="header-actions">
+    <a href="tel:112" class="sos-btn">SOS 112</a>
+    <a href="citizen-login.html" id="prof-logout-btn" class="btn-primary" style="background:#fff;color:var(--ink);border:1.5px solid var(--line);">Logout</a>
+  </div>
+</header>
+
+<nav class="portal-nav-bar" aria-label="Citizen Portal Navigation">
+  <a href="citizen-dashboard.html" class="portal-nav-tab">01 Home Dashboard</a>
+  <a href="citizen-maps.html" class="portal-nav-tab">02 Maps &amp; Evacuation</a>
+  <a href="citizen-hub.html" class="portal-nav-tab">03 Emergency &amp; Community</a>
+  <a href="citizen-profile.html" class="portal-nav-tab active">04 My Profile &amp; Updates</a>
+</nav>
+
+<main class="prof-shell">
+  <div class="subtabs-bar" role="tablist">
+    <button type="button" class="subtab-btn active" data-tab="ptab-profile">Tab A: My Profile</button>
+    <button type="button" class="subtab-btn" data-tab="ptab-location">Tab B: My Location &amp; GPS</button>
+    <button type="button" class="subtab-btn" data-tab="ptab-notifs">Tab C: Notifications</button>
+    <button type="button" class="subtab-btn" data-tab="ptab-prep">Tab D: Preparedness Guidance</button>
+  </div>
+
+  <!-- TAB A: MY PROFILE -->
+  <section id="ptab-profile" class="card-box ptab-panel">
+    <h2 style="font-size:1.15rem;color:var(--green-dark);margin-bottom:0.85rem;">Personal &amp; Emergency Contact Profile</h2>
+    <form id="cp-profile-form">
+      <div class="form-grid">
+        <div class="fg-field"><label>Full Name</label><input type="text" id="cp-name" readonly style="background:#f4faf6;"></div>
+        <div class="fg-field"><label>Email Address</label><input type="email" id="cp-email" readonly style="background:#f4faf6;"></div>
+        <div class="fg-field"><label>Mobile Number</label><input type="text" id="cp-mobile" readonly style="background:#f4faf6;"></div>
+        <div class="fg-field"><label for="cp-district">Registered District</label>
+          <select id="cp-district">
+            <option value="Belagavi">Belagavi</option><option value="Cachar">Cachar</option>
+            <option value="Patna">Patna</option><option value="Ernakulam">Ernakulam</option><option value="Pune">Pune</option>
+          </select>
+        </div>
+        <div class="fg-field"><label for="cp-state">State</label><input type="text" id="cp-state" value="Karnataka"></div>
+        <div class="fg-field"><label for="cp-lang">Preferred Language</label>
+          <select id="cp-lang">
+            <option value="en">English</option><option value="hi">हिन्दी</option>
+            <option value="kn">ಕನ್ನಡ</option><option value="mr">मराठी</option>
+          </select>
+        </div>
+        <div class="fg-field"><label for="cp-ec-name">Emergency Contact Name</label><input type="text" id="cp-ec-name"></div>
+        <div class="fg-field"><label for="cp-ec-rel">Relationship</label><input type="text" id="cp-ec-rel" placeholder="Parent / Spouse / Sibling"></div>
+        <div class="fg-field"><label for="cp-ec-phone">Emergency Contact Phone</label><input type="text" id="cp-ec-phone"></div>
+      </div>
+      <div style="margin-top:1rem;display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
+        <button type="submit" class="btn-primary">Save Profile to MongoDB</button>
+        <button type="button" id="cp-delete-account" class="btn-danger">Request Data Deletion</button>
+      </div>
+      <div id="cp-profile-msg" class="status-msg"></div>
+    </form>
+  </section>
+
+  <!-- TAB B: MY LOCATION -->
+  <section id="ptab-location" class="card-box ptab-panel" style="display:none;">
+    <h2 style="font-size:1.15rem;color:var(--green-dark);margin-bottom:0.35rem;">Registered Home vs Current Shared GPS</h2>
+    <p style="font-size:0.85rem;color:var(--muted);margin-bottom:0.9rem;">
+      Your <strong>registered home</strong> helps EOC monitor district exposure. <strong>Live GPS sharing</strong> is optional and separate — turning off GPS never deletes your saved home.
+    </p>
+    <div class="loc-grid">
+      <div>
+        <div class="fg-field" style="margin-bottom:0.75rem;">
+          <label for="loc-address-label">Home Address / Landmark</label>
+          <input type="text" id="loc-address-label" placeholder="Click map to pick coordinates">
+        </div>
+        <div class="fg-field" style="margin-bottom:0.75rem;">
+          <label>Selected Home Coordinates (Lat, Lng)</label>
+          <input type="text" id="loc-coords-text" readonly value="15.8497, 74.4977">
+        </div>
+        <button type="button" id="save-home-loc-btn" class="btn-primary" style="width:100%;margin-bottom:1rem;">Save Registered Home Location</button>
+
+        <div style="border-top:1.5px solid var(--line);padding-top:0.9rem;">
+          <h3 style="font-size:0.95rem;color:var(--green-dark);margin-bottom:0.4rem;">Optional Live GPS Sharing</h3>
+          <p id="gps-share-state" style="font-size:0.83rem;color:var(--muted);margin-bottom:0.65rem;">GPS sharing status: Checking…</p>
+          <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+            <button type="button" id="enable-gps-btn" class="btn-primary">Share Current GPS</button>
+            <button type="button" id="stop-gps-btn" class="btn-danger">Stop GPS Sharing</button>
+          </div>
+        </div>
+        <div id="loc-msg" class="status-msg"></div>
+      </div>
+      <div id="home-picker-map" aria-label="Home Location Picker Map"></div>
+    </div>
+  </section>
+
+  <!-- TAB C: NOTIFICATIONS -->
+  <section id="ptab-notifs" class="card-box ptab-panel" style="display:none;">
+    <h2 style="font-size:1.15rem;color:var(--green-dark);margin-bottom:0.85rem;">Notifications &amp; EOC Alert History</h2>
+    <div id="cp-notif-list" style="display:grid;gap:0.7rem;">Loading notifications…</div>
+  </section>
+
+  <!-- TAB D: PREPAREDNESS GUIDANCE -->
+  <section id="ptab-prep" class="card-box ptab-panel" style="display:none;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.85rem;">
+      <h2 style="font-size:1.15rem;color:var(--green-dark);">Flood Preparedness Guidance (Offline Ready)</h2>
+      <span id="prep-cache-badge" class="badge-eoc">Cached for offline access</span>
+    </div>
+    <div id="prep-columns" class="prep-grid"></div>
+  </section>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="api-client.js"></script>
+<script src="citizen-profile.js"></script>
+</body>
+</html>

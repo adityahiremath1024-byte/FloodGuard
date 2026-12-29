@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Citizen Dashboard – FloodGuard</title>
+<!-- Leaflet Map CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<!-- Custom Dashboard CSS -->
+<link rel="stylesheet" href="citizen-dashboard.css">
+</head>
+<body>
+
+<!-- Top Navigation Bar -->
+<header class="top-header">
+  <div class="brand">
+    <svg viewBox="0 0 48 52" aria-hidden="true">
+      <path d="M24 2 44 9v16c0 12-8 21-20 25C12 46 4 37 4 25V9z" fill="#0b4d2a"/>
+      <path d="M24 13 14 21v8h20v-8z" fill="#fff"/>
+      <path d="M21 29v-6h6v6z" fill="#0b4d2a"/>
+      <path d="M10 36q3.5-3 7 0t7 0 7 0 7 0" fill="none" stroke="#8fd1a8" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M13 41q3-2.5 6 0t6 0 6 0 4 0" fill="none" stroke="#8fd1a8" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+    </svg>
+    <span>FloodGuard</span>
+    <span class="brand-badge">Citizen Portal</span>
+  </div>
+
+  <!-- Priority District Selector -->
+  <div class="district-selector-bar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+      <circle cx="12" cy="10" r="3"/>
+    </svg>
+    <span class="district-label">Monitored District:</span>
+    <select id="district-select" class="district-select" aria-label="Select Monitored District">
+      <option value="belagavi" selected>Belagavi (Home District)</option>
+      <option value="cachar">Cachar (Assam)</option>
+      <option value="patna">Patna (Bihar)</option>
+      <option value="ernakulam">Ernakulam (Kerala)</option>
+      <option value="pune">Pune (Maharashtra)</option>
+    </select>
+  </div>
+
+  <div class="header-actions">
+    <!-- Quick Emergency SOS Button -->
+    <a href="tel:112" class="sos-btn" title="Call Emergency Services Immediately">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+      </svg>
+      SOS 112
+    </a>
+
+    <!-- Alerts / Notification Bell -->
+    <button class="icon-btn" id="notif-btn" title="View Emergency Alerts">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      </svg>
+      <span class="notif-badge">3</span>
+    </button>
+
+    <!-- Language Selector -->
+    <select id="lang-select" class="district-select" style="font-size:0.82rem; padding: 0.3rem;" aria-label="Select Language">
+      <option value="en">English</option>
+      <option value="hi">हिन्दी</option>
+      <option value="kn">ಕನ್ನಡ</option>
+      <option value="mr">मराठी</option>
+    </select>
+
+    <!-- User Profile Dropdown -->
+    <div class="user-pill" id="user-menu-btn" title="Citizen Account">
+      <div class="user-avatar" id="user-avatar-initial">A</div>
+      <span id="user-name-display">Aditya</span>
+      <a href="citizen-login.html" title="Sign Out" style="color:var(--muted); font-size:0.75rem; margin-left:4px;">Logout</a>
+    </div>
+  </div>
+</header>
+
+<!-- Portal Section Navigation Tabs -->
+<nav class="portal-nav-bar" aria-label="Citizen Portal Navigation">
+  <a href="citizen-dashboard.html" class="portal-nav-tab active">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+    </svg>
+    01 Home Dashboard
+  </a>
+  <a href="citizen-maps.html" class="portal-nav-tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
+      <line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/>
+    </svg>
+    02 Maps &amp; Evacuation
+  </a>
+  <a href="citizen-hub.html" class="portal-nav-tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+      <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+    </svg>
+    03 Emergency &amp; Community
+  </a>
+  <a href="citizen-profile.html" class="portal-nav-tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+    </svg>
+    04 My Profile &amp; Updates
+  </a>
+</nav>
+
+<main class="dash-layout">
+
+  <!-- Section 1: Citizen Profile & Geographical Exposure Status Banner -->
+  <section class="status-hero">
+    <div class="hero-profile-info">
+      <div class="profile-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+      </div>
+      <div class="citizen-title-wrap">
+        <h1>Welcome, <span id="citizen-name">Aditya</span></h1>
+        <div class="citizen-meta">
+          <span class="meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+            </svg>
+            <span id="registered-loc-text">Saved Residence: Tilakwadi, Belagavi</span>
+          </span>
+          <span class="meta-item">
+            • Coordinates: <span id="registered-coords">15.8497° N, 74.4977° E</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Geographical Exposure Status (PDF Section 4.1) -->
+    <div class="hero-statuses">
+      <div class="status-tag safe" id="exposure-badge">
+        <span class="status-dot"></span>
+        <span>Low Inundation Risk at Home</span>
+      </div>
+
+      <!-- GPS Location Sharing Toggle (PDF Section 2.1 & 4.1) -->
+      <button class="gps-toggle-btn" id="share-gps-btn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+        </svg>
+        <span id="gps-status-label">Share Live GPS</span>
+      </button>
+
+      <!-- Emergency Assistance Request Status (PDF Section 4.1) -->
+      <button class="btn-sm" id="request-sos-btn" style="background:#fff; border-color:var(--alert); color:var(--alert); font-weight:700;">
+        Request Rescue Assistance
+      </button>
+    </div>
+  </section>
+
+  <!-- Section 2: Official Warnings & Rescue-Team Verified Updates (PDF Section 2.5, 2.6, 7) -->
+  <section class="alerts-strip">
+    <!-- Official Warning (IMD / CWC) -->
+    <div class="alert-card official">
+      <div class="alert-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+      </div>
+      <div class="alert-content">
+        <div class="alert-header">
+          <h3 class="alert-title">Official Weather Warning: Heavy to Very Heavy Rainfall Expected</h3>
+          <span class="alert-badge">IMD Orange Alert</span>
+        </div>
+        <p class="alert-body">
+          Sustained active monsoon conditions across Belagavi district catchment areas. Potential flash waterlogging in low-lying riparian settlements. Avoid travel along river embankments.
+        </p>
+        <div class="alert-source-footer">
+          <span>Source: <b class="alert-source-tag">India Meteorological Department (IMD)</b></span>
+          <span>Issued: Today 08:30 IST</span>
+          <span>Validity: Next 24 Hours</span>
+          <span>Verification: <b style="color:var(--green);">Official Source Confirmed</b></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rescue Team Verified Update (EOC) -->
+    <div class="alert-card verified-update">
+      <div class="alert-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+          <polyline points="22 4 12 14.01 9 11.01"/>
+        </svg>
+      </div>
+      <div class="alert-content">
+        <div class="alert-header">
+          <h3 class="alert-title">Rescue Team Update: Hidkal Dam Inflow & Sluice Gate Operations</h3>
+          <span class="alert-badge">Verified by EOC</span>
+        </div>
+        <p class="alert-body">
+          Controlled discharge of 12,500 cusecs commenced from Ghataprabha reservoir at 12:00 IST. Downstream villages alerted. NDRF boat teams deployed to Khanapur and Gokak sectors for standby evacuation assistance.
+        </p>
+        <div class="alert-source-footer">
+          <span>Source: <b class="alert-source-tag">Emergency Operation Center (EOC) & CWC Gauge</b></span>
+          <span>Published: 35 minutes ago</span>
+          <span>Operational Status: <b style="color:var(--green);">Active Deployment</b></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: Essential Flood Intelligence Metrics (PDF Section 2.5, 5, 7) -->
+  <section class="metrics-grid">
+    <!-- Rainfall & Weather -->
+    <div class="metric-card">
+      <div class="metric-top">
+        <span class="metric-title">24h Rainfall & Weather</span>
+        <div class="metric-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"/>
+            <path d="M8 19v2M8 13v2M12 21v2M12 15v2M16 19v2M16 13v2"/>
+          </svg>
+        </div>
+      </div>
+      <div class="metric-val">74.2 mm</div>
+      <div class="metric-sub">Heavy Precipitation • Temp: 23°C (94% Humidity)</div>
+      <div class="metric-source">
+        <span>Source: <b>IMD Station Belagavi</b></span>
+        <span>Updated: 20m ago</span>
+      </div>
+    </div>
+
+    <!-- Satellite Flood Observation (Sentinel-1 SAR) -->
+    <div class="metric-card">
+      <div class="metric-top">
+        <span class="metric-title">Satellite Flood Observation</span>
+        <div class="metric-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+            <path d="M2 12h20"/>
+          </svg>
+        </div>
+      </div>
+      <div class="metric-val">3.8% Area</div>
+      <div class="metric-sub">Potential Inundation Detected in Lowlands</div>
+      <div class="metric-source">
+        <span>Source: <b>Sentinel-1 SAR / GEE</b></span>
+        <span>Observed: Today 06:14 UTC</span>
+      </div>
+    </div>
+
+    <!-- Verified Confirmed Road Closures -->
+    <div class="metric-card">
+      <div class="metric-top">
+        <span class="metric-title">Confirmed Road Closures</span>
+        <div class="metric-ico" style="color:var(--alert); background:#fee2e2;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+          </svg>
+        </div>
+      </div>
+      <div class="metric-val" id="metric-closures-count">2 Blocked</div>
+      <div class="metric-sub">Submerged bridges & service road closures</div>
+      <div class="metric-source">
+        <span>Verified by: <b>Traffic Police & EOC</b></span>
+        <span>Checked: 15m ago</span>
+      </div>
+    </div>
+
+    <!-- Verified Safe Shelters -->
+    <div class="metric-card">
+      <div class="metric-top">
+        <span class="metric-title">Verified Safe Shelters</span>
+        <div class="metric-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          </svg>
+        </div>
+      </div>
+      <div class="metric-val" id="metric-shelters-count">4 Available</div>
+      <div class="metric-sub">Within 5 km radius • Verified safe high ground</div>
+      <div class="metric-source">
+        <span>Audited by: <b>Rescue Team Head</b></span>
+        <span>Status: <b>Verified Active</b></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Main Interactive Section: Dual-Map & Action Resources -->
+  <div class="main-grid">
+
+    <!-- Left Column: Interactive Map & Community Reporting -->
+    <div style="display:grid; gap:1.6rem;">
+
+      <!-- Leaflet Map Card with Map A / Map B Switcher (PDF Section 2.5.1 & 2.5.2) -->
+      <div class="map-card">
+        <div class="map-header">
+          <div class="map-title-group">
+            <h2 id="current-map-title">Map A – General Flood Information Map</h2>
+            <p class="map-subtitle" id="current-map-desc">Displaying satellite-derived flood extent, road closures, and community reports</p>
+          </div>
+
+          <!-- Switcher between Map A and Map B -->
+          <div class="map-tabs">
+            <button class="map-tab-btn active" id="tab-map-a">Map A: Flood Overview</button>
+            <button class="map-tab-btn" id="tab-map-b">Map B: Safe Resources</button>
+          </div>
+        </div>
+
+        <!-- The Leaflet Map Container -->
+        <div id="map-container"></div>
+
+        <!-- Interactive Map Legend -->
+        <div class="map-legend">
+          <div class="legend-item">
+            <div class="legend-swatch" style="background:#3b82f6;"></div>
+            <span>Your Location</span>
+          </div>
+          <div class="legend-item" id="legend-flood">
+            <div class="legend-swatch" style="background:rgba(239, 68, 68, 0.4); border: 1px solid #dc2626;"></div>
+            <span>Satellite Flood Inundation</span>
+          </div>
+          <div class="legend-item" id="legend-closure">
+            <div class="legend-swatch" style="background:#ea580c;"></div>
+            <span>Confirmed Closed Road</span>
+          </div>
+          <div class="legend-item" id="legend-shelter">
+            <div class="legend-swatch" style="background:#16a34a;"></div>
+            <span>Operational Safe Shelter</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-swatch" style="background:#8b5cf6;"></div>
+            <span>Verified Medical Center</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Confirmed Road Closures Table (PDF Section 2.5 & 3.3) -->
+      <section class="section-card">
+        <div class="card-heading-row">
+          <h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+            </svg>
+            Confirmed Road Closures & Impassable Routes
+          </h3>
+          <span class="badge-counter" style="background:#ffedd5; color:#c2410c;">2 Confirmed Blocked</span>
+        </div>
+
+        <div class="road-closure-list" id="road-closures-container">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </section>
+
+      <!-- Community Reports Feed (PDF Section 2.7 & 7) -->
+      <section class="section-card">
+        <div class="card-heading-row">
+          <h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            Relevant Community Reports (District Feed)
+          </h3>
+          <span class="badge-counter">Verified & Queued</span>
+        </div>
+
+        <div class="report-feed" id="community-reports-feed">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- Submit Report Button -->
+        <button class="report-trigger-btn" id="open-report-modal-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          Report a Submerged Road or Local Incident
+        </button>
+      </section>
+
+    </div>
+
+    <!-- Right Column: Nearby Safe Resources & Evacuation Assistance -->
+    <div class="side-column">
+
+      <!-- Connected Evacuation Route Assistance (Dijkstra) (PDF Section 3) -->
+      <section class="section-card">
+        <div class="card-heading-row">
+          <h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+            </svg>
+            Evacuation Route Assistance
+          </h3>
+          <span class="badge-counter" style="background:#e0f2fe; color:#0369a1;">Hazard-Aware Dijkstra</span>
+        </div>
+
+        <div class="route-calculator-box">
+          <div class="route-input-group">
+            <label for="route-origin-select">Start Point (Your Location)</label>
+            <select id="route-origin-select" class="route-select">
+              <option value="home">Saved Home (Tilakwadi, Belagavi)</option>
+              <option value="gps">Current GPS Position</option>
+            </select>
+          </div>
+
+          <div class="route-input-group">
+            <label for="route-dest-select">Select Verified Safe Destination</label>
+            <select id="route-dest-select" class="route-select">
+              <!-- Populated via JS -->
+            </select>
+          </div>
+
+          <button class="route-btn" id="calculate-route-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+            Calculate Safe Route
+          </button>
+
+          <!-- Route calculation result container -->
+          <div class="route-result" id="route-result-box">
+            <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+              <b style="color:var(--green-dark);" id="route-distance-text">Estimated Distance: 1.8 km</b>
+              <span id="route-time-text" style="color:var(--muted); font-weight:600;">~7 mins drive</span>
+            </div>
+            <p id="route-instructions" style="color:#264335; line-height:1.45;"></p>
+            <div style="margin-top:8px; font-size:0.75rem; color:var(--muted);">
+              Safety Check: <b style="color:var(--green);">0 Flooded Roads on Route</b> • Checked: Just now
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Nearby Verified Emergency Resources (PDF Section 2.4 & 2.5.2) -->
+      <section class="section-card">
+        <div class="card-heading-row">
+          <h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+              <line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+            </svg>
+            Nearby Verified Safe Facilities
+          </h3>
+          <span class="badge-counter" id="active-shelters-badge">4 Verified</span>
+        </div>
+
+        <div class="resource-list" id="resources-list-container">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </section>
+
+      <!-- Emergency Contact Directory (PDF Section 4.3) -->
+      <section class="section-card" style="background:#f7faf8;">
+        <div class="card-heading-row">
+          <h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+            Emergency Response Helpdesk
+          </h3>
+        </div>
+
+        <div style="display:grid; gap:0.6rem; font-size:0.82rem;">
+          <div style="display:flex; justify-content:space-between; padding:0.5rem 0.7rem; background:#fff; border-radius:10px; border:1px solid var(--line);">
+            <span>National Emergency Helpline</span>
+            <a href="tel:112" style="font-weight:700; color:var(--alert);">112</a>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding:0.5rem 0.7rem; background:#fff; border-radius:10px; border:1px solid var(--line);">
+            <span>District Disaster Management Control Room</span>
+            <a href="tel:1077" style="font-weight:700; color:var(--green-dark);">1077 / 0831-2407290</a>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding:0.5rem 0.7rem; background:#fff; border-radius:10px; border:1px solid var(--line);">
+            <span>State Disaster Response Force (SDRF)</span>
+            <a href="tel:1070" style="font-weight:700; color:var(--green-dark);">1070</a>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding:0.5rem 0.7rem; background:#fff; border-radius:10px; border:1px solid var(--line);">
+            <span>Ambulance / Emergency Medical</span>
+            <a href="tel:108" style="font-weight:700; color:var(--green-dark);">108</a>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+</main>
+
+<!-- Citizen Incident Reporting Modal (PDF Section 2.7) -->
+<div class="modal-overlay" id="report-modal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>Submit Community Incident Report</h3>
+      <button class="modal-close-btn" id="close-report-modal">&times;</button>
+    </div>
+    <form id="incident-report-form">
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="report-category-select">Incident Category</label>
+          <select id="report-category-select" required>
+            <option value="Road Submerged">Road or Bridge Submerged</option>
+            <option value="Severe Waterlogging">Residential Area Waterlogging</option>
+            <option value="River Overflow">River / Nallah Embankment Overflow</option>
+            <option value="Landslide / Obstruction">Tree Fallen / Road Blockage</option>
+            <option value="Assistance Required">People Stranded / Needing Help</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="report-location-input">Location / Landmark in District</label>
+          <input type="text" id="report-location-input" placeholder="e.g. Near Old Toll Naka, Belagavi" required>
+        </div>
+
+        <div class="form-group">
+          <label for="report-desc-input">Description & Observation Details</label>
+          <textarea id="report-desc-input" rows="3" placeholder="Describe water depth, vehicle passability, or current situation..." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="report-photo-input">Upload Photo (Optional Evidence)</label>
+          <input type="file" id="report-photo-input" accept="image/*">
+        </div>
+
+        <p style="font-size:0.75rem; color:var(--muted); line-height:1.4;">
+          Note: Your report will be immediately sent to the Rescue Team EOC verification queue. Once verified by ground teams, it will appear on the public map.
+        </p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-sm" id="cancel-report-btn">Cancel</button>
+        <button type="submit" class="btn-sm primary">Submit Report</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Notification Toast Element -->
+<div class="toast-msg" id="toast-notification">
+  <span id="toast-text">Report submitted successfully!</span>
+</div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<!-- Citizen Dashboard Logic -->
+<script src="/socket.io/socket.io.js"></script>
+<script src="api-client.js"></script>
+<script src="citizen-dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Citizen Registry &amp; Exposure Monitoring – FloodGuard EOC</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="eoc-dashboard.css">
+<link rel="stylesheet" href="eoc-citizens.css">
+<link rel="stylesheet" href="eoc-theme.css">
+</head>
+<body>
+
+<header class="eoc-header">
+  <div class="eoc-brand">
+    <svg viewBox="0 0 40 46" fill="none" aria-hidden="true">
+      <path d="M20 2 4 8v14c0 11 7 19 16 22 9-3 16-11 16-22V8L20 2Z" fill="#145032"/>
+      <path d="M20 12 11 20h3v6h12v-6h3l-9-8Z" fill="#fff"/>
+      <path d="M9 32c3-2 5-2 8 0s5 2 8 0 5-2 8 0" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <div class="brand-text-col">
+      <span class="brand-title">FloodGuard</span>
+      <span class="brand-subtitle">Emergency Operation Center (EOC)</span>
+    </div>
+  </div>
+
+  <div class="header-right-meta">
+    <div class="telemetry-pill">
+      <span class="pulse-dot"></span>
+      <span id="telemetry-clock">LIVE • Syncing…</span>
+    </div>
+    <div class="commander-badge">
+      <div class="avatar-circle">RP</div>
+      <div class="commander-meta">
+        <strong>Head Patil (Sector 1)</strong>
+        <span>Rescue Operations Head</span>
+      </div>
+    </div>
+    <a href="eoc-login.html" class="logout-link">Exit</a>
+  </div>
+</header>
+
+<nav class="eoc-nav-bar" aria-label="EOC Command Center Navigation">
+  <a href="eoc-dashboard.html" class="eoc-nav-tab">Overview</a>
+  <a href="eoc-monitoring.html" class="eoc-nav-tab">Geo &amp; Flood Monitoring</a>
+  <a href="eoc-citizens.html" class="eoc-nav-tab active">Citizen Registry</a>
+  <a href="eoc-operations.html" class="eoc-nav-tab">Resources &amp; Verification</a>
+  <a href="eoc-management.html" class="eoc-nav-tab">Alerts, Sources &amp; Audit</a>
+</nav>
+
+<main class="eoc-container">
+
+  <section class="eoc-panel-card control-bar-card">
+    <div class="cit-top-bar">
+      <div>
+        <h1>Citizen Registry &amp; Exposure Monitoring</h1>
+        <p class="panel-desc">Authorised EOC view of registered citizens, three distinct location types, flood-extent overlap, and emergency contact logs.</p>
+      </div>
+      <div class="cit-area-controls">
+        <select id="cit-district-filter" class="form-select">
+          <option value="Belagavi" selected>Belagavi District</option>
+          <option value="Cachar">Cachar District</option>
+          <option value="Patna">Patna District</option>
+          <option value="">All Districts</option>
+        </select>
+        <select id="cit-area-select" class="form-select">
+          <option value="">Sector 3: Shahapur &amp; Tilakwadi Basin</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 Clean Tabs -->
+  <div class="ops-tabs-row" role="tablist">
+    <button type="button" class="ops-tab-btn active" data-tab="registry">Tab A · Citizen Registry</button>
+    <button type="button" class="ops-tab-btn" data-tab="locations">Tab B · Location Monitoring</button>
+    <button type="button" class="ops-tab-btn" data-tab="exposure">Tab C · Exposure Monitoring</button>
+    <button type="button" class="ops-tab-btn" data-tab="contact">Tab D · Emergency Contact</button>
+  </div>
+
+  <!-- TAB A: Citizen Registry -->
+  <section class="cit-panel active" id="tab-registry">
+    <div class="eoc-panel-card">
+      <div class="panel-header-row">
+        <input type="text" id="cit-search-input" class="search-input" placeholder="Search by citizen name, email, or mobile number…" style="max-width:420px;height:40px;padding:0 1rem;">
+        <button type="button" class="btn-primary" id="btn-cit-search">Search Registry</button>
+      </div>
+      <div class="sos-table-wrap">
+        <table class="eoc-table">
+          <thead>
+            <tr>
+              <th>Citizen ID</th>
+              <th>Name</th>
+              <th>Mobile</th>
+              <th>District</th>
+              <th>Registered Location</th>
+              <th>Registration Date</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="registry-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB B: Location Monitoring (3 Distinct Geographical Statuses) -->
+  <section class="cit-panel" id="tab-locations">
+    <div class="eoc-panel-card">
+      <div class="panel-header-row">
+        <div>
+          <h2>Three Distinct Citizen Geographical Statuses</h2>
+          <p class="panel-desc">A saved home location does not prove physical presence. Live GPS shows timestamps; emergency locations come from active requests.</p>
+        </div>
+        <div class="loc-legend">
+          <span class="leg-item"><i class="dot blue"></i> Registered Home</span>
+          <span class="leg-item"><i class="dot green"></i> Current Shared GPS</span>
+          <span class="leg-item"><i class="dot red"></i> Emergency Assistance</span>
+        </div>
+      </div>
+      <div id="cit-loc-map" class="cit-map-canvas"></div>
+    </div>
+  </section>
+
+  <!-- TAB C: Exposure Monitoring -->
+  <section class="cit-panel" id="tab-exposure">
+    <div class="kpi-grid">
+      <div class="kpi-card"><span class="kpi-title">Registered in Area</span><div class="kpi-value" id="exp-total">0</div></div>
+      <div class="kpi-card danger-card"><span class="kpi-title">Potentially Exposed Homes</span><div class="kpi-value red-text" id="exp-overlap">0</div></div>
+      <div class="kpi-card"><span class="kpi-title">Sharing Current GPS</span><div class="kpi-value" id="exp-gps">0</div></div>
+      <div class="kpi-card"><span class="kpi-title">Active Assistance Requests</span><div class="kpi-value amber-text" id="exp-req">0</div></div>
+      <div class="kpi-card"><span class="kpi-title">Citizens Contacted</span><div class="kpi-value" id="exp-contacted">0</div></div>
+      <div class="kpi-card"><span class="kpi-title">Situation Unconfirmed</span><div class="kpi-value" id="exp-unconfirmed">0</div></div>
+    </div>
+
+    <div class="eoc-panel-card" style="margin-top:1rem;">
+      <div class="panel-header-row">
+        <div>
+          <h2>Potentially Exposed Registered Locations</h2>
+          <p class="panel-desc">Saved coordinates overlapping active Sentinel-1 potential flood extent in the selected monitoring area.</p>
+        </div>
+      </div>
+      <div class="sos-table-wrap">
+        <table class="eoc-table">
+          <thead>
+            <tr>
+              <th>Citizen</th>
+              <th>Mobile</th>
+              <th>Saved Address / Coordinates</th>
+              <th>Contacted</th>
+              <th>Situation</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="exposure-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB D: Emergency Contact & Contact Log -->
+  <section class="cit-panel" id="tab-contact">
+    <div class="dual-contact-grid">
+      <div class="eoc-panel-card">
+        <h2>Authorised Citizen Profile</h2>
+        <div id="contact-profile-box" class="profile-summary-box">
+          <p style="color:#5c6b63;">Select any citizen from the Registry or Exposure tab to inspect authorised contact details (access is automatically audited).</p>
+        </div>
+        <div class="comm-actions-bar" id="comm-actions-bar" style="display:none;">
+          <a href="#" id="call-citizen-link" class="btn-primary">Call Citizen</a>
+          <a href="#" id="sms-citizen-link" class="btn-secondary">Send SMS</a>
+          <a href="#" id="email-citizen-link" class="btn-secondary">Send Email</a>
+        </div>
+      </div>
+
+      <div class="eoc-panel-card">
+        <h2>Record Contact Attempt &amp; Outcome</h2>
+        <form id="contact-log-form" class="contact-form">
+          <input type="hidden" id="cl-citizen-id">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="cl-method" class="form-label">Contact Method</label>
+              <select id="cl-method" class="form-select">
+                <option value="phone">Phone Call</option>
+                <option value="sms">SMS</option>
+                <option value="email">Email</option>
+                <option value="field_check">Field Check</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="cl-situation" class="form-label">Situation Status</label>
+              <select id="cl-situation" class="form-select">
+                <option value="unconfirmed">Unconfirmed</option>
+                <option value="confirmed_safe">Confirmed Safe</option>
+                <option value="needs_assistance">Needs Assistance</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="cl-outcome" class="form-label">Outcome</label>
+            <input type="text" id="cl-outcome" class="form-input" placeholder="e.g. Connected - confirmed safe on upper floor" required>
+          </div>
+          <div class="form-group">
+            <label for="cl-notes" class="form-label">Notes</label>
+            <textarea id="cl-notes" class="form-textarea" rows="2"></textarea>
+          </div>
+          <button type="submit" class="btn-primary">Save Contact Attempt</button>
+        </form>
+
+        <h3 style="margin-top:0.5rem;">Contact History</h3>
+        <div id="contact-history-list" class="contact-history-list"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="eoc-footer">
+  FloodGuard Emergency Operation Center · Citizen Registry &amp; Exposure Monitoring (Section 12.1 Audited)
+</footer>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="api-client.js"></script>
+<script src="eoc-citizens.js"></script>
+</body>
+</html>

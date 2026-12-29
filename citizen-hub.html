@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Citizen Services & Safety Hub – FloodGuard</title>
+<!-- Leaflet Map CSS for location picker -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<!-- Hub CSS -->
+<link rel="stylesheet" href="citizen-hub.css">
+</head>
+<body>
+
+<!-- Top Navigation Bar -->
+<header class="top-header">
+  <div class="brand">
+    <svg viewBox="0 0 48 52" aria-hidden="true">
+      <path d="M24 2 44 9v16c0 12-8 21-20 25C12 46 4 37 4 25V9z" fill="#0b4d2a"/>
+      <path d="M24 13 14 21v8h20v-8z" fill="#fff"/>
+      <path d="M21 29v-6h6v6z" fill="#0b4d2a"/>
+      <path d="M10 36q3.5-3 7 0t7 0 7 0 7 0" fill="none" stroke="#8fd1a8" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M13 41q3-2.5 6 0t6 0 6 0 4 0" fill="none" stroke="#8fd1a8" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+    </svg>
+    <span>FloodGuard</span>
+    <span class="brand-badge">Citizen Portal</span>
+  </div>
+
+  <!-- Priority District Selector -->
+  <div class="district-selector-bar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+      <circle cx="12" cy="10" r="3"/>
+    </svg>
+    <span class="district-label">District:</span>
+    <select id="district-select" class="district-select" aria-label="Select Monitored District">
+      <option value="belagavi" selected>Belagavi (Home District)</option>
+      <option value="cachar">Cachar (Assam)</option>
+      <option value="patna">Patna (Bihar)</option>
+      <option value="ernakulam">Ernakulam (Kerala)</option>
+      <option value="pune">Pune (Maharashtra)</option>
+    </select>
+  </div>
+
+  <div class="header-actions">
+    <!-- Quick Emergency SOS Button -->
+    <a href="tel:112" class="sos-btn" title="Call Emergency Services Immediately">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+      </svg>
+      SOS 112
+    </a>
+    <a href="index.html" class="portal-link">Back to Portals</a>
+    <button class="logout-btn" id="logout-btn">Logout</button>
+  </div>
+</header>
+
+<!-- Main Portal Nav Tabs -->
+<nav class="portal-nav-bar" aria-label="Citizen Portal Navigation">
+  <a href="citizen-dashboard.html" class="portal-nav-tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+    </svg>
+    01 Home Dashboard
+  </a>
+  <a href="citizen-maps.html" class="portal-nav-tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
+      <line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/>
+    </svg>
+    02 Maps &amp; Evacuation
+  </a>
+  <a href="citizen-hub.html" class="portal-nav-tab active">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+      <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+    </svg>
+    03 Emergency &amp; Community
+  </a>
+  <a href="citizen-profile.html" class="portal-nav-tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+    </svg>
+    04 My Profile &amp; Updates
+  </a>
+</nav>
+
+<!-- Main Container -->
+<main class="hub-container">
+
+  <!-- Hub Header Banner -->
+  <section class="hub-hero-banner">
+    <div class="hero-content">
+      <div class="hub-tag">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        Citizen Emergency & Community Services
+      </div>
+      <h1>Citizen Safety & Services Hub</h1>
+      <p class="hero-desc">Report submerged roads, track your community reports, access official warning history, review offline preparedness guides, request rescue assistance, or manage privacy settings.</p>
+    </div>
+
+    <!-- Quick SOS Rescue Bar -->
+    <div class="hero-sos-card">
+      <div class="sos-icon-circle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+        </svg>
+      </div>
+      <div class="sos-card-info">
+        <strong>In Immediate Danger?</strong>
+        <span>Stranded or requiring urgent boat rescue</span>
+      </div>
+      <button type="button" class="sos-trigger-btn" id="open-sos-tab-btn">
+        Request Rescue Assistance
+      </button>
+    </div>
+  </section>
+
+  <!-- Hub Sub-Navigation Tab Switcher -->
+  <div class="hub-tabs-row" role="tablist">
+    <button class="hub-tab-btn active" id="tab-btn-report" data-tab="report" role="tab" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+      </svg>
+      Report Flooding & My Reports
+      <span class="hub-tab-badge" id="my-reports-count">3</span>
+    </button>
+
+    <button class="hub-tab-btn" id="tab-btn-alerts" data-tab="alerts" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      </svg>
+      Notifications & Alert History
+    </button>
+
+    <button class="hub-tab-btn" id="tab-btn-prepare" data-tab="prepare" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+      </svg>
+      Preparedness Guidance
+      <span class="offline-pill">Offline Ready</span>
+    </button>
+
+    <button class="hub-tab-btn" id="tab-btn-sos" data-tab="sos" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+      </svg>
+      Request Assistance (SOS)
+    </button>
+
+    <button class="hub-tab-btn" id="tab-btn-settings" data-tab="settings" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+      Profile & Settings
+    </button>
+  </div>
+
+  <!-- ========================================================
+       SECTION 1: REPORT FLOODING & MY REPORTS (PDF Section 2.7)
+       ======================================================== -->
+  <section class="hub-panel-section active" id="section-report">
+    <div class="panel-grid-dual">
+
+      <!-- Left: Submission Form -->
+      <div class="hub-card">
+        <div class="card-header">
+          <div class="card-icon green-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+            </svg>
+          </div>
+          <div>
+            <h2>Report Flood or Hazard</h2>
+            <p class="card-sub">Your report helps EOC rescue teams verify closures and update community maps.</p>
+          </div>
+        </div>
+
+        <form id="flood-report-form" class="report-form" novalidate>
+          <div class="form-group">
+            <label for="rep-category" class="form-label">Hazard Category *</label>
+            <select id="rep-category" class="form-select" required>
+              <option value="" disabled selected>Select category...</option>
+              <option value="Road Submerged">Road Submerged / Flooded</option>
+              <option value="Severe Waterlogging">Severe Waterlogging in Residential Area</option>
+              <option value="River Embankment Overflow">River Embankment Overflow</option>
+              <option value="Bridge Impassable">Bridge Impassable / Water Over Deck</option>
+              <option value="Landslide / Road Debris">Landslide / Debris Blockage</option>
+              <option value="Trapped Civilians">Civilians Stranded / In Distress</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="rep-desc" class="form-label">Incident Description *</label>
+            <textarea id="rep-desc" class="form-textarea" rows="3" placeholder="Describe estimated water depth (e.g. knee-deep, 2 ft), passability for two-wheelers/cars, and any prominent landmarks..." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Map Location *</label>
+            <div class="location-picker-wrap">
+              <div class="location-inputs">
+                <input type="text" id="rep-location-text" class="form-input" placeholder="Enter landmark or street name (e.g. Tilakwadi 3rd Cross)" required>
+                <button type="button" id="rep-gps-btn" class="mini-gps-btn" title="Detect Current GPS Location">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+                  </svg>
+                  Detect GPS
+                </button>
+              </div>
+              <div class="coords-display" id="rep-coords-text">Location: 15.8497° N, 74.4977° E (Belagavi Default)</div>
+              <!-- Mini interactive Leaflet picker -->
+              <div id="picker-map" class="picker-map"></div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="rep-photo" class="form-label">Attach Photo (Optional)</label>
+            <div class="file-upload-box">
+              <input type="file" id="rep-photo" accept="image/*" class="file-input">
+              <div class="upload-dummy">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <polyline points="21 15 16 10 5 21"/>
+                </svg>
+                <span id="file-label-text">Click or drag image to upload photo proof</span>
+              </div>
+            </div>
+            <div id="photo-preview-wrap" class="photo-preview-wrap" style="display: none;">
+              <img id="photo-preview-img" alt="Preview">
+              <button type="button" id="remove-photo-btn" class="remove-photo-btn">✕ Remove</button>
+            </div>
+          </div>
+
+          <button type="submit" class="submit-report-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+            </svg>
+            Submit Incident Report
+          </button>
+          <div id="report-form-msg" class="form-feedback-msg" style="display: none;"></div>
+        </form>
+      </div>
+
+      <!-- Right: "My Reports" List with Status Tracking -->
+      <div class="hub-card">
+        <div class="card-header">
+          <div class="card-icon amber-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 11l3 3L22 4"/>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+          </div>
+          <div>
+            <h2>My Submitted Reports</h2>
+            <p class="card-sub">Real-time status verified by Rescue Teams & District EOC.</p>
+          </div>
+        </div>
+
+        <div class="my-reports-stream" id="my-reports-stream">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================================
+       SECTION 2: NOTIFICATIONS & ALERT HISTORY (PDF Section 2.6)
+       ======================================================== -->
+  <section class="hub-panel-section" id="section-alerts">
+    <div class="hub-card">
+      <div class="alerts-header-wrap">
+        <div>
+          <h2>Official Warnings & Verified Updates History</h2>
+          <p class="card-sub">Distinguishes formal meteorological forecasts from on-ground rescue team operations.</p>
+        </div>
+
+        <!-- Filter Buttons: Official vs Rescue-Team-Verified -->
+        <div class="alerts-filter-group">
+          <button type="button" class="alert-filter-btn active" data-filter="all">All Alerts (5)</button>
+          <button type="button" class="alert-filter-btn" data-filter="official">Official Warnings (IMD/Govt)</button>
+          <button type="button" class="alert-filter-btn" data-filter="rescue">Rescue Team Verified</button>
+        </div>
+      </div>
+
+      <div class="alerts-stream-list" id="alerts-stream-list">
+        <!-- Rendered by citizen-hub.js -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================
+       SECTION 3: PREPAREDNESS GUIDANCE (OFFLINE-READY) (PDF Section 2.6.1 / 9.7)
+       ======================================================== -->
+  <section class="hub-panel-section" id="section-prepare">
+    <div class="hub-card">
+      <div class="prepare-header-row">
+        <div>
+          <h2>Flood Preparedness Survival Guide</h2>
+          <p class="card-sub">Essential instructions for Before, During, and After flood events. Cached for offline emergency access.</p>
+        </div>
+        <div class="offline-status-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#12803f" stroke-width="2.2">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          <span>Offline Ready: Stored on this device</span>
+        </div>
+      </div>
+
+      <!-- Preparedness Timeline Tabs: Before, During, After -->
+      <div class="prep-phase-tabs">
+        <button type="button" class="prep-phase-btn active" data-phase="before">
+          <span class="phase-num">1</span>
+          Before the Flood (Preparedness & Kit)
+        </button>
+        <button type="button" class="prep-phase-btn" data-phase="during">
+          <span class="phase-num">2</span>
+          During the Flood (Immediate Safety)
+        </button>
+        <button type="button" class="prep-phase-btn" data-phase="after">
+          <span class="phase-num">3</span>
+          After the Flood (Recovery & Health)
+        </button>
+      </div>
+
+      <!-- Phase 1: Before -->
+      <div class="prep-content-box active" id="prep-box-before">
+        <div class="prep-columns-grid">
+          <div class="prep-col">
+            <h3>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+              </svg>
+              72-Hour Emergency Grab-Bag Checklist
+            </h3>
+            <ul class="checklist">
+              <li><label><input type="checkbox" checked> <strong>Potable Water:</strong> 3 liters per person per day (sealed bottles or chlorine treated).</label></li>
+              <li><label><input type="checkbox" checked> <strong>Non-perishable Food:</strong> Ready-to-eat dry rations, roasted grams, energy bars.</label></li>
+              <li><label><input type="checkbox" checked> <strong>Waterproof Document Pouch:</strong> Aadhaar, Ration Card, property papers, insurance, birth certificates.</label></li>
+              <li><label><input type="checkbox"> <strong>Power Bank & Flashlight:</strong> Fully charged torch, spare lithium batteries, USB cables.</label></li>
+              <li><label><input type="checkbox"> <strong>Essential Medications:</strong> 7-day supply of insulin, BP tablets, antiseptic liquid, ORS packets.</label></li>
+              <li><label><input type="checkbox"> <strong>Whistle & High-Vis Cloth:</strong> Audible rescue locator for signaling emergency boats or helicopters.</label></li>
+            </ul>
+          </div>
+
+          <div class="prep-col">
+            <h3>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+              </svg>
+              Home & Property Protection
+            </h3>
+            <ul class="guide-bullets">
+              <li><strong>Elevate Critical Utilities:</strong> Move electrical appliances, gas cylinders, inverter batteries to upper floors or tables.</li>
+              <li><strong>Clear Exterior Drains:</strong> Unblock courtyard and boundary storm outlets to allow rapid rainwater runoff.</li>
+              <li><strong>Seal Low-Level Openings:</strong> Place sandbags or heavy tarpaulins against doorway sills if ground runoff approaches.</li>
+              <li><strong>Inspect Non-Return Valves:</strong> Verify sewer drain flap valves to prevent municipal backflow into bathroom drains.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 2: During -->
+      <div class="prep-content-box" id="prep-box-during" style="display: none;">
+        <div class="danger-banner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <div>
+            <strong>Rule #1 of Flood Survival: "Turn Around, Don't Drown"</strong>
+            <p>Just 15 cm (6 inches) of moving water can sweep an adult off their feet; 30 cm (1 foot) can float a compact car.</p>
+          </div>
+        </div>
+
+        <div class="prep-columns-grid">
+          <div class="prep-col">
+            <h3>Immediate Household Actions</h3>
+            <ul class="guide-bullets">
+              <li><strong>Disconnect Mains:</strong> Turn off the main electrical MCB breaker and shut main LPG cylinder valves before water reaches outlets.</li>
+              <li><strong>Move Upward:</strong> Relocate all family members and pets to the 1st floor or concrete roof terrace. Do NOT enter unventilated attics without an exit roof hatch.</li>
+              <li><strong>Conserve Phone Battery:</strong> Switch mobile phones to Ultra Power Saving mode. Use SMS instead of voice calls where network towers are overloaded.</li>
+            </ul>
+          </div>
+          <div class="prep-col">
+            <h3>Outdoor & Evacuation Safety</h3>
+            <ul class="guide-bullets">
+              <li><strong>Avoid Walking in Brown Water:</strong> Submerged open manholes, storm drains, and sharp tin sheets are invisible beneath murky floodwaters.</li>
+              <li><strong>Steer Clear of Electric Poles:</strong> Assume all fallen wires or flooded transformers are energized until certified dead by the electricity board.</li>
+              <li><strong>Stay with Group:</strong> If ordered to evacuate by EOC or NDRF boats, leave immediately along verified safe routes. Do not return for belongings.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 3: After -->
+      <div class="prep-content-box" id="prep-box-after" style="display: none;">
+        <div class="prep-columns-grid">
+          <div class="prep-col">
+            <h3>Returning Home Safely</h3>
+            <ul class="guide-bullets">
+              <li><strong>Structural Stability Check:</strong> Do not enter home if walls show foundation cracks, bulging plaster, or sagged ceilings.</li>
+              <li><strong>Electrical Inspection:</strong> Do NOT turn power back on until an electrician tests submerged meter boards and internal wiring.</li>
+              <li><strong>Reptile & Pest Warning:</strong> Snakes, scorpions, and rodents seek refuge inside sofas, cupboards, and roof beams during floods. Use a stick to probe dark corners.</li>
+            </ul>
+          </div>
+          <div class="prep-col">
+            <h3>Health & Sanitization Protocol</h3>
+            <ul class="guide-bullets">
+              <li><strong>Boil Drinking Water:</strong> All municipal pipe supply and well water are contaminated after inundation. Boil for at least 10 minutes or use chlorine tablets.</li>
+              <li><strong>Discard Exposed Rations:</strong> Throw away any food, vegetables, or bottled condiments that came into contact with floodwater.</li>
+              <li><strong>Disinfect Floors & Sinks:</strong> Wash all silt and surfaces with bleaching powder or disinfectant solution to prevent cholera, typhoid, and leptospirosis.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================================
+       SECTION 4: REQUEST ASSISTANCE (SOS / RESCUE) (PDF Section 4.2 / 12)
+       ======================================================== -->
+  <section class="hub-panel-section" id="section-sos">
+    <div class="hub-card sos-primary-card">
+      <div class="sos-card-top">
+        <div class="sos-badge-red">EMERGENCY ASSISTANCE DISPATCH</div>
+        <h2>Request Emergency Boat / Medical Rescue</h2>
+        <p class="card-sub">Your request is prioritized and transmitted directly to the Belagavi District EOC rescue dispatch queue.</p>
+      </div>
+
+      <div class="sos-direct-helplines">
+        <a href="tel:112" class="direct-call-pill red">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+          </svg>
+          Call 112 (National Emergency)
+        </a>
+        <a href="tel:1077" class="direct-call-pill dark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+          </svg>
+          Call 1077 (District Disaster Control)
+        </a>
+      </div>
+
+      <form id="sos-dispatch-form" class="sos-form" novalidate>
+        <div class="form-row-dual">
+          <div class="form-group">
+            <label for="sos-people-count" class="form-label">Total Stranded People *</label>
+            <input type="number" id="sos-people-count" class="form-input" min="1" max="50" value="3" required>
+          </div>
+          <div class="form-group">
+            <label for="sos-vulnerable" class="form-label">Vulnerable Individuals Present</label>
+            <select id="sos-vulnerable" class="form-select">
+              <option value="None">None (All healthy adults)</option>
+              <option value="Elderly">Elderly Persons (60+ yrs)</option>
+              <option value="Infants">Infants / Children (< 5 yrs)</option>
+              <option value="Pregnant">Pregnant Woman</option>
+              <option value="Medical">Person with Disability / Mobility Issue</option>
+              <option value="Critical">Critical Medical Condition (Dialysis, Oxygen)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-dual">
+          <div class="form-group">
+            <label for="sos-water-level" class="form-label">Water Depth at Location *</label>
+            <select id="sos-water-level" class="form-select" required>
+              <option value="Knee Deep (~1.5 ft)">Knee-deep (~1.5 ft) - Surrounding house</option>
+              <option value="Waist Deep (~3 ft)" selected>Waist-deep (~3 ft) - Ground floor inundated</option>
+              <option value="Chest Deep (~4.5 ft)">Chest-deep (~4.5 ft) - Submerged living rooms</option>
+              <option value="Roof Level (>6 ft)">Roof level (>6 ft) - Stranded on terrace/rooftop</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="sos-shelter-spot" class="form-label">Where Are You Sheltered Right Now? *</label>
+            <input type="text" id="sos-shelter-spot" class="form-input" placeholder="e.g. 1st Floor Balcony, Concrete Terrace" value="1st Floor Terrace" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="sos-address" class="form-label">Current Address / Landmark *</label>
+          <div class="location-inputs">
+            <input type="text" id="sos-address" class="form-input" value="Plot 42, 2nd Cross, Tilakwadi, Belagavi" required>
+            <button type="button" id="sos-get-gps" class="mini-gps-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+              </svg>
+              Live Coordinates
+            </button>
+          </div>
+          <div class="coords-display" id="sos-gps-coords">Coordinates: 15.8497° N, 74.4977° E (Belagavi Saved Residence)</div>
+        </div>
+
+        <div class="form-group">
+          <label for="sos-phone" class="form-label">Callback Phone Number *</label>
+          <input type="tel" id="sos-phone" class="form-input" value="+91 98450 12345" required>
+        </div>
+
+        <button type="submit" class="transmit-sos-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+          Transmit Rescue Request to EOC Queue
+        </button>
+        <div id="sos-feedback-msg" class="form-feedback-msg" style="display: none;"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ========================================================
+       SECTION 5: PROFILE & SETTINGS (PDF Section 2.1 / 12.1)
+       ======================================================== -->
+  <section class="hub-panel-section" id="section-settings">
+    <div class="panel-grid-dual">
+
+      <!-- Left: Location & Contact Settings -->
+      <div class="hub-card">
+        <div class="card-header">
+          <div class="card-icon green-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+          </div>
+          <div>
+            <h2>Citizen Profile & Residence</h2>
+            <p class="card-sub">Used by EOC to determine your flood exposure zone and send targeted SMS alerts.</p>
+          </div>
+        </div>
+
+        <form id="profile-form" class="settings-form">
+          <div class="form-group">
+            <label for="prof-name" class="form-label">Full Name</label>
+            <input type="text" id="prof-name" class="form-input" value="Aditya Patil">
+          </div>
+
+          <div class="form-group">
+            <label for="prof-phone" class="form-label">Registered Mobile Number</label>
+            <input type="tel" id="prof-phone" class="form-input" value="+91 98450 12345">
+          </div>
+
+          <div class="form-group">
+            <label for="prof-alt-phone" class="form-label">Secondary / Emergency Contact</label>
+            <input type="tel" id="prof-alt-phone" class="form-input" value="+91 831 240 9988">
+          </div>
+
+          <div class="form-group">
+            <label for="prof-district" class="form-label">Monitored District</label>
+            <select id="prof-district" class="form-select">
+              <option value="belagavi" selected>Belagavi (Karnataka)</option>
+              <option value="cachar">Cachar (Assam)</option>
+              <option value="patna">Patna (Bihar)</option>
+              <option value="ernakulam">Ernakulam (Kerala)</option>
+              <option value="pune">Pune (Maharashtra)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="prof-address" class="form-label">Registered Residence Address</label>
+            <input type="text" id="prof-address" class="form-input" value="Plot 42, 2nd Cross, Tilakwadi, Belagavi 590006">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Registered GPS Coordinates</label>
+            <div class="location-inputs">
+              <input type="text" id="prof-coords" class="form-input" value="15.8497, 74.4977" readonly>
+              <button type="button" id="update-home-gps" class="mini-gps-btn">Calibrate GPS</button>
+            </div>
+          </div>
+
+          <button type="submit" class="save-settings-btn">Save Profile Changes</button>
+          <div id="profile-save-msg" class="form-feedback-msg" style="display: none;"></div>
+        </form>
+      </div>
+
+      <!-- Right: App Preferences, Privacy & Data Deletion -->
+      <div class="hub-card">
+        <div class="card-header">
+          <div class="card-icon amber-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </div>
+          <div>
+            <h2>Privacy & Language Preferences</h2>
+            <p class="card-sub">Control live location sharing and data privacy policies.</p>
+          </div>
+        </div>
+
+        <div class="settings-stack">
+          <!-- Language Selector -->
+          <div class="setting-item">
+            <div class="setting-info">
+              <strong>Portal Interface Language</strong>
+              <span>Select preferred language for warnings and SMS</span>
+            </div>
+            <select id="pref-lang" class="form-select inline-select">
+              <option value="en" selected>English</option>
+              <option value="hi">हिन्दी (Hindi)</option>
+              <option value="kn">ಕನ್ನಡ (Kannada)</option>
+              <option value="mr">मराठी (Marathi)</option>
+            </select>
+          </div>
+
+          <!-- Live Location Sharing Toggle (PDF Section 2.1) -->
+          <div class="setting-item">
+            <div class="setting-info">
+              <strong>Live Location Sharing</strong>
+              <span>Allows Rescue Teams to locate your coordinates during evacuation alerts</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="pref-location-sharing" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <!-- Emergency SMS Alerts -->
+          <div class="setting-item">
+            <div class="setting-info">
+              <strong>Flash Flood SMS Broadcasts</strong>
+              <span>Receive high-priority SMS even without active mobile internet</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="pref-sms" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <!-- Mandatory Data Deletion (PDF Section 12.1) -->
+          <div class="privacy-deletion-box">
+            <h4>Data Sovereignty & Privacy (PDF Section 12.1)</h4>
+            <p>You can permanently purge your saved coordinates, telephone records, and incident reports from the FloodGuard system at any time.</p>
+            <button type="button" class="danger-deletion-btn" id="request-deletion-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+              </svg>
+              Request Account & Data Deletion
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<!-- Footer -->
+<footer class="footer">
+  FloodGuard · Real-Time Flood Intelligence & Community Safety Platform &nbsp;|&nbsp; <strong>Emergency Helpline: 112 / 1077</strong>
+</footer>
+
+<!-- Leaflet Map JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<!-- Hub Script -->
+<script src="/socket.io/socket.io.js"></script>
+<script src="api-client.js"></script>
+<script src="citizen-hub.js"></script>
+</body>
+</html>
